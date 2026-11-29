@@ -21,6 +21,7 @@ public class PanelJuego extends JPanel {
     private String textoModo;
 
     private Image piso;
+    private Image piso2;
     private Image pared;
     private Image cofreCerrado;
     private Image cofreAbierto;
@@ -50,9 +51,9 @@ public class PanelJuego extends JPanel {
         labelTiempo.setBounds(645, 20, 145, 25);
         add(labelTiempo);
 
-        // cargo las imágenes. Si no existen, se dibujan figuras.
-        piso = Recursos.cargarImagen("assets/tiles/piso.png");
-        pared = Recursos.cargarImagen("assets/tiles/pared.png");
+        piso = Recursos.cargarImagen("assets/tiles/pisow.jpeg");
+        piso2 = Recursos.cargarImagen("assets/tiles/pisow2.jpeg");
+        pared = Recursos.cargarImagen("assets/tiles/tile_pared.png");
         cofreCerrado = Recursos.cargarImagen("assets/sprites/objetos/cofre_cerrado.png");
         cofreAbierto = Recursos.cargarImagen("assets/sprites/objetos/cofre_abierto.png");
         salida = Recursos.cargarImagen("assets/sprites/objetos/salida.png");
@@ -151,18 +152,40 @@ public class PanelJuego extends JPanel {
     }
 
     private void dibujarPiso(Graphics g, int px, int py, int x, int y) {
-        if (piso != null) {
-            g.drawImage(piso, px, py, TAM, TAM, this);
-        } else {
-            if ((x + y) % 2 == 0) {
-                g.setColor(new Color(35, 32, 30));
-            } else {
-                g.setColor(new Color(45, 42, 38));
-            }
-            g.fillRect(px, py, TAM, TAM);
-            g.setColor(new Color(60, 55, 50));
-            g.drawRect(px, py, TAM - 1, TAM - 1);
+        boolean variante = esPisoVariante(x, y);
+        Image imagen = variante ? piso2 : piso;
+
+        // si falta una de las dos imágenes, uso la otra
+        if (imagen == null) {
+            imagen = variante ? piso : piso2;
         }
+
+        if (imagen != null) {
+            g.drawImage(imagen, px, py, TAM, TAM, this);
+            return;
+        }
+
+        // sin imágenes: dos pisos dibujados con figuras
+        g.setColor(variante ? new Color(52, 46, 36) : new Color(38, 35, 33));
+        g.fillRect(px, py, TAM, TAM);
+        g.setColor(new Color(60, 55, 50));
+        g.drawRect(px, py, TAM - 1, TAM - 1);
+
+        if (variante) {
+            // piedritas para distinguir el segundo piso
+            g.setColor(new Color(80, 72, 58));
+            g.fillOval(px + 7, py + 9, 4, 3);
+            g.fillOval(px + 20, py + 19, 5, 4);
+        }
+    }
+
+    // mezcla las coordenadas para que parezca aleatorio,
+    // pero cada casilla siempre da el mismo resultado
+    private boolean esPisoVariante(int x, int y) {
+        int h = x * 374761393 + y * 668265263 + juego.getNivelActual() * 1442695041;
+        h = (h ^ (h >>> 13)) * 1274126177;
+        h = h ^ (h >>> 16);
+        return Math.floorMod(h, 100) < 30; // 30% del segundo piso
     }
 
     private void dibujarPared(Graphics g, int px, int py, int x, int y) {
