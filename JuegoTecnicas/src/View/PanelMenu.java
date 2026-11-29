@@ -46,7 +46,7 @@ public class PanelMenu extends JPanel {
         setBackground(new Color(10, 10, 20));
 
         // si las imágenes no existen, la vista dibuja un fondo y un logo de respaldo
-        fondo = Recursos.cargarImagen("assets/ui/fondo_menu.png");
+        fondo = Recursos.cargarImagen("assets/ui/fondo_menu1.png");
         logoUam = Recursos.cargarImagen("assets/ui/logo-uam.png");
 
         botonIniciar = crearBoton("INICIAR", 300, 345, 200, 44);
