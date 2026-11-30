@@ -5,6 +5,7 @@ import Model.Humano;
 import Model.Juego;
 import Model.Laberinto;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 import Model.Monstruo;
@@ -105,7 +106,8 @@ public class CargadorNivel {
             return null;
         }
 
-        // Colocar 1 ítem de vida ('V') en una celda libre aleatoria
+
+        // Colocar 1 Vida ('V'), 1 Bomba ('B') y 1 Escudo ('E') en celdas libres aleatorias
         List<int[]> celdasLibres = new ArrayList<>();
         for (int y = 1; y < FILAS - 1; y++) {
             for (int x = 1; x < COLUMNAS - 1; x++) {
@@ -114,6 +116,19 @@ public class CargadorNivel {
                 }
             }
         }
+        Collections.shuffle(celdasLibres, new Random());
+        if (celdasLibres.size() >= 3) {
+            int[] posV = celdasLibres.get(0);
+            mapa[posV[1]][posV[0]] = 'V';
+
+            int[] posB = celdasLibres.get(1);
+            mapa[posB[1]][posB[0]] = 'B';
+
+            int[] posE = celdasLibres.get(2);
+            mapa[posE[1]][posE[0]] = 'E';
+        }
+
+
         if (!celdasLibres.isEmpty()) {
             int[] elegida = celdasLibres.get(new Random().nextInt(celdasLibres.size()));
             mapa[elegida[1]][elegida[0]] = 'V';

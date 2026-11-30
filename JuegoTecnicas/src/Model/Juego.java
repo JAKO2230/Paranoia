@@ -6,6 +6,7 @@ public class Juego {
     private Monstruo monstruo;
     private Cofre cofre;
     private Puzzle puzzle;
+    private boolean explosionReciente;
 
     private int nivelActual;
     private int salidaX;
@@ -26,6 +27,7 @@ public class Juego {
         this.monstruo = monstruo;
         this.puntaje = 0;
         this.itemRecogidoReciente = false;
+        this.explosionReciente = false;
         this.cofre = cofre;
         this.nivelActual = nivelActual;
         this.cofreAbierto = false;
@@ -82,7 +84,18 @@ public class Juego {
             }
             puntaje += 100;
             itemRecogidoReciente = true;
+        } else if (celdaActual == 'B') {
+            laberinto.setCelda(nuevaX, nuevaY, '.');
+            humano.agregarBomba();
+            puntaje += 50;
+            itemRecogidoReciente = true;
+        } else if (celdaActual == 'E') {
+            laberinto.setCelda(nuevaX, nuevaY, '.');
+            humano.activarEscudo(4000); // 4 segundos de escudo
+            puntaje += 50;
+            itemRecogidoReciente = true;
         }
+
 
 
         // si llegó al cofre y sigue cerrado, activo el puzzle
@@ -228,7 +241,7 @@ public class Juego {
 
     private synchronized void revisarChoque() {
         if (humano.getX() == monstruo.getX() && humano.getY() == monstruo.getY()) {
-            if (humano.esInvulnerable()) {
+            if (humano.esInvulnerable() || humano.tieneEscudo()) {
                 return;
             }
             humano.restarVida();
@@ -368,5 +381,55 @@ public class Juego {
         itemRecogidoReciente = false;
         return true;
     }
+
+    public synchronized boolean detonarBomba() {
+        if (!humano.usarBomba()) {
+            return false;
+        }
+
+        int hx = humano.getX();
+        int hy = humano.getY();
+        int murosRotos = 0;
+
+        for (int dy = -1; dy <= 1; dy++) {
+            for (int dx = -1; dx <= 1; dx++) {
+                int tx = hx + dx;
+                int ty = hy + dy;
+                // Nunca romper el borde exterior del laberinto (0 o filas-1 / columnas-1)
+                if (tx > 0 && tx < laberinto.getColumnas() - 1
+                        && ty > 0 && ty < laberinto.getFilas() - 1) {
+                    if (laberinto.getCelda(tx, ty) == '#') {
+                        laberinto.setCelda(tx, ty, '.');
+                        murosRotos++;
+                    }
+                }
+            }
+        }
+
+        puntaje += (murosRotos * 25);
+        explosionReciente = true;
+        return true;
+    }
+
+    public synchronized boolean consumirExplosionReciente() {
+        if (!explosionReciente) {
+            return false;
+        }
+        explosionReciente = false;
+        return true;
+    }
+
+    public synchronized int getBombas() {
+        return humano.getBombas();
+    }
+
+    public synchronized void setBombas(int bombas) {
+        humano.setBombas(bombas);
+    }
+
+    public synchronized boolean isEscudoActivo() {
+        return humano.tieneEscudo();
+    }
+
 
 }

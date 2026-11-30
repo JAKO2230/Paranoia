@@ -19,6 +19,10 @@ public class TecladoListener implements KeyListener {
             return;
         }
 
+        if (tecla == KeyEvent.VK_SPACE) {
+            controlador.usarBombaJugador();
+        }
+
         if (!controlador.isJugando() || controlador.isPuzzleAbierto()) {
             return;
         }

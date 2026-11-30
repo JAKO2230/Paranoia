@@ -167,13 +167,19 @@ public class PanelJuego extends JPanel {
                     dibujarPiso(g2, px, py, x, y);
                 }
 
+
                 if (celda == 'C') {
                     dibujarCofre(g2, px, py);
                 } else if (celda == 'S') {
                     dibujarSalida(g2, px, py);
                 } else if (celda == 'V') {
                     dibujarItemVida(g2, px, py);
+                } else if (celda == 'B') {
+                    dibujarItemBomba(g2, px, py);
+                } else if (celda == 'E') {
+                    dibujarItemEscudo(g2, px, py);
                 }
+
             }
         }
 
@@ -229,9 +235,18 @@ public class PanelJuego extends JPanel {
         g.setColor(new Color(175, 185, 205));
         g.drawString("[ESC] MENU", 16, 575);
 
+        if (juego.getBombas() > 0) {
+            g.setColor(new Color(255, 140, 60));
+            g.drawString("[ESPACIO] BOMBA:" + juego.getBombas(), 155, 575);
+        } else {
+            g.setColor(new Color(100, 110, 125));
+            g.drawString("BOMBA:0", 155, 575);
+        }
 
+        // Controles y Modo abajo a la derecha
         g.setColor(new Color(220, 225, 235));
-        g.drawString("HUMANO: WASD  |  " + textoModo.toUpperCase(), 470, 575);
+        g.drawString("MOV: WASD  |  " + textoModo.toUpperCase(), 470, 575);
+
     }
 
 
@@ -342,6 +357,32 @@ public class PanelJuego extends JPanel {
         g.fillRect(cx + 5, cy + 11, 6, 3);
         g.fillRect(cx + 7, cy + 14, 2, 2);
     }
+
+    private void dibujarItemBomba(Graphics g, int px, int py) {
+        int offset = frameActual % 2;
+        // Cuerpo negro de la bomba
+        g.setColor(new Color(30, 35, 45));
+        g.fillOval(px + 8, py + 10 + offset, 16, 16);
+        g.setColor(new Color(90, 100, 120));
+        g.drawOval(px + 8, py + 10 + offset, 16, 16);
+        // Mecha y chispa naranja
+        g.setColor(new Color(220, 180, 110));
+        g.fillRect(px + 15, py + 6 + offset, 3, 5);
+        g.setColor(frameActual % 2 == 0 ? new Color(255, 120, 30) : new Color(255, 230, 80));
+        g.fillRect(px + 14, py + 3 + offset, 5, 4);
+    }
+
+    private void dibujarItemEscudo(Graphics g, int px, int py) {
+        int cy = py + 7 + (frameActual % 2);
+        int cx = px + 8;
+        g.setColor(new Color(60, 180, 255));
+        g.fillRect(cx, cy, 16, 10);
+        g.fillRect(cx + 2, cy + 10, 12, 4);
+        g.fillRect(cx + 5, cy + 14, 6, 3);
+        g.setColor(new Color(180, 240, 255));
+        g.drawRect(cx + 2, cy + 2, 11, 7);
+    }
+
     private void dibujarHumano(Graphics g) {
         int px = juego.getHumanoX() * TAM;
         int py = juego.getHumanoY() * TAM + ALTO_HUD;
@@ -350,6 +391,14 @@ public class PanelJuego extends JPanel {
 
         if (juego.isHumanoInvulnerable() && (frameActual % 2 == 0)) {
             return;
+        }
+
+
+        if (juego.isEscudoActivo()) {
+            g.setColor(new Color(70, 200, 255, 110));
+            g.fillOval(px + 2, py + 2, TAM - 4, TAM - 4);
+            g.setColor(new Color(140, 235, 255));
+            g.drawOval(px + 2, py + 2, TAM - 4, TAM - 4);
         }
 
 
@@ -403,5 +452,7 @@ public class PanelJuego extends JPanel {
             g.fillOval(px + 10, py + 13, 5, 5);
             g.fillOval(px + 18, py + 13, 5, 5);
         }
+
+
     }
 }

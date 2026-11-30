@@ -299,6 +299,17 @@ public class JuegoController {
     }
 
 
+    public void usarBombaJugador() {
+        if (!estado.equals("JUGANDO") || juego == null || puzzleAbierto || transicionando) {
+            return;
+        }
+        if (juego.detonarBomba()) {
+            GestorAudio.reproducirEfecto("sfx_dano.wav", -1.0f);
+            panelJuego.repaint();
+        }
+    }
+
+
     // el teclado avisa cuando se suelta una tecla
     public void soltarTecla() {
         if (puzzlePendienteAbrir && estado.equals("JUGANDO")) {
@@ -359,6 +370,7 @@ public class JuegoController {
 
 
         int vidasActuales = juego.getVidas();
+        int bombasActuales = juego.getBombas();
         int puntajeActual = juego.getPuntaje();
         Juego siguiente = CargadorNivel.cargarNivel(nivel + 1);
         if (siguiente == null) {
@@ -369,6 +381,7 @@ public class JuegoController {
         }
 
         siguiente.setVidas(vidasActuales);
+        siguiente.setBombas(bombasActuales);
         siguiente.setPuntaje(puntajeActual);
 
 
