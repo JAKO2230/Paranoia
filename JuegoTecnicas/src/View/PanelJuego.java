@@ -4,11 +4,16 @@ import Model.Juego;
 import Model.Laberinto;
 import util.AnimacionEntidad;
 import util.Recursos;
+import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.GraphicsEnvironment;
 import java.awt.Image;
+import java.awt.RenderingHints;
+import java.io.InputStream;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 
@@ -17,9 +22,14 @@ public class PanelJuego extends JPanel {
     private static final int TAM = 32;
     private static final int ALTO_HUD = 60;
 
+    private static final Color COLOR_HUD = new Color(14, 17, 24);
+    private static final Color COLOR_BORDE = new Color(75, 85, 105);
+    private static final Color COLOR_ACENTO = new Color(235, 185, 80);
+
     private Juego juego;
     private JLabel labelTiempo;
     private String textoModo;
+    private Font fuenteBase;
 
     private Image piso;
     private Image piso2;
@@ -38,12 +48,13 @@ public class PanelJuego extends JPanel {
         setLayout(null);
         setFocusable(true);
 
+        fuenteBase = cargarFuentePersonalizada("assets/fuentes/Silkscreen-Bold.ttf");
         textoModo = "";
 
-        labelTiempo = new JLabel("Tiempo 00:00");
-        labelTiempo.setForeground(Color.WHITE);
-        labelTiempo.setFont(new Font("Arial", Font.BOLD, 15));
-        labelTiempo.setBounds(645, 20, 145, 25);
+        labelTiempo = new JLabel("TIEMPO 00:00");
+        labelTiempo.setForeground(COLOR_ACENTO);
+        labelTiempo.setFont(getFuente(12f));
+        labelTiempo.setBounds(635, 18, 155, 25);
         add(labelTiempo);
 
         piso = Recursos.cargarImagen("assets/tiles/pisow3.JPG");
@@ -57,6 +68,34 @@ public class PanelJuego extends JPanel {
         animMonstruo = new AnimacionEntidad("assets/spritesenemigo");
 
         iniciarHiloAnimacion();
+    }
+
+    private Font cargarFuentePersonalizada(String ruta) {
+        try {
+            InputStream is = getClass().getResourceAsStream("../Resources/" + ruta);
+            if (is == null) {
+                is = getClass().getClassLoader().getResourceAsStream(ruta);
+            }
+            if (is == null) {
+                java.io.File archivo = new java.io.File("Resources/" + ruta);
+                if (archivo.exists()) {
+                    is = new java.io.FileInputStream(archivo);
+                }
+            }
+            if (is != null) {
+                Font fuente = Font.createFont(Font.TRUETYPE_FONT, is);
+                GraphicsEnvironment.getLocalGraphicsEnvironment().registerFont(fuente);
+                is.close();
+                return fuente;
+            }
+        } catch (Exception e) {
+            System.err.println("Error cargando fuente: " + e.getMessage());
+        }
+        return new Font("Monospaced", Font.BOLD, 14);
+    }
+
+    private Font getFuente(float tamano) {
+        return fuenteBase.deriveFont(Font.PLAIN, tamano);
     }
 
     private void iniciarHiloAnimacion() {
@@ -88,23 +127,26 @@ public class PanelJuego extends JPanel {
     public void actualizarTiempo(int segundos) {
         int minutos = segundos / 60;
         int resto = segundos % 60;
-        labelTiempo.setText("Tiempo " + String.format("%02d:%02d", minutos, resto));
+        labelTiempo.setText("TIEMPO " + String.format("%02d:%02d", minutos, resto));
     }
 
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
 
-        g.setColor(Color.BLACK);
-        g.fillRect(0, 0, getWidth(), getHeight());
+        Graphics2D g2 = (Graphics2D) g;
+        g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+
+        g2.setColor(Color.BLACK);
+        g2.fillRect(0, 0, getWidth(), getHeight());
 
         if (juego == null) {
-            g.setColor(Color.WHITE);
-            g.setFont(new Font("Arial", Font.BOLD, 20));
-            g.drawString("Cargando nivel...", 300, 300);
+            g2.setColor(Color.WHITE);
+            g2.setFont(getFuente(16f));
+            g2.drawString("CARGANDO NIVEL...", 290, 300);
             return;
         }
 
-        dibujarHud(g);
+        dibujarHud(g2);
 
         Laberinto laberinto = juego.getLaberinto();
         for (int y = 0; y < laberinto.getFilas(); y++) {
@@ -114,47 +156,52 @@ public class PanelJuego extends JPanel {
                 int py = y * TAM + ALTO_HUD;
 
                 if (celda == '#') {
-                    dibujarPared(g, px, py, x, y);
+                    dibujarPared(g2, px, py, x, y);
                 } else {
-                    dibujarPiso(g, px, py, x, y);
+                    dibujarPiso(g2, px, py, x, y);
                 }
 
                 if (celda == 'C') {
-                    dibujarCofre(g, px, py);
+                    dibujarCofre(g2, px, py);
                 } else if (celda == 'S') {
-                    dibujarSalida(g, px, py);
+                    dibujarSalida(g2, px, py);
                 }
             }
         }
 
-        dibujarMonstruo(g);
-        dibujarHumano(g);
+        dibujarMonstruo(g2);
+        dibujarHumano(g2);
     }
 
-    private void dibujarHud(Graphics g) {
-        g.setColor(new Color(12, 12, 22));
+    private void dibujarHud(Graphics2D g) {
+        g.setColor(COLOR_HUD);
         g.fillRect(0, 0, getWidth(), ALTO_HUD);
         g.fillRect(0, 540, getWidth(), 60);
 
+        g.setColor(COLOR_BORDE);
+        g.setStroke(new BasicStroke(2));
+        g.drawLine(0, ALTO_HUD - 1, getWidth(), ALTO_HUD - 1);
+        g.drawLine(0, 540, getWidth(), 540);
+
+        g.setFont(getFuente(12f));
         g.setColor(Color.WHITE);
-        g.setFont(new Font("Arial", Font.BOLD, 15));
-        g.drawString("Nivel " + juego.getNivelActual() + "/6", 15, 35);
+        g.drawString("NIVEL " + juego.getNivelActual() + "/6", 16, 35);
 
         if (juego.isCofreAbierto()) {
-            g.setColor(new Color(120, 255, 120));
-            g.drawString("Cofre: ABIERTO", 120, 35);
+            g.setColor(new Color(120, 235, 135));
+            g.drawString("COFRE: ABIERTO", 125, 35);
         } else {
-            g.setColor(new Color(255, 180, 90));
-            g.drawString("Cofre: CERRADO", 120, 35);
+            g.setColor(COLOR_ACENTO);
+            g.drawString("COFRE: CERRADO", 125, 35);
         }
 
-        g.setColor(Color.WHITE);
-        g.drawString("Humano: WASD", 285, 35);
-        g.drawString(textoModo, 430, 35);
+        g.setColor(new Color(220, 225, 235));
+        g.drawString("WASD", 315, 35);
+        g.drawString(textoModo.toUpperCase(), 390, 35);
 
-        g.setColor(new Color(200, 200, 200));
-        g.setFont(new Font("Arial", Font.PLAIN, 14));
-        g.drawString("Abre el cofre, llega a la salida y escapa. ESC = volver al menú.", 15, 575);
+        g.setColor(new Color(175, 185, 205));
+        g.setFont(getFuente(11f));
+        g.drawString("ABRE EL COFRE, LLEGA A LA SALIDA Y ESCAPA.   [ESC] MENÚ", 16, 575);
     }
     private void dibujarPiso(Graphics g, int px, int py, int x, int y) {
         boolean variante = esPisoVariante(x, y);

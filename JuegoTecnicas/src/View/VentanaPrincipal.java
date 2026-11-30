@@ -14,7 +14,7 @@ public class VentanaPrincipal extends JFrame {
     private CardLayout cardLayout;
 
     public VentanaPrincipal() {
-        setTitle("Cofres y Sombras");
+        setTitle("Paranoia");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setResizable(false);
 
