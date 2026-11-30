@@ -46,9 +46,9 @@ public class PanelJuego extends JPanel {
         labelTiempo.setBounds(645, 20, 145, 25);
         add(labelTiempo);
 
-        piso = Recursos.cargarImagen("assets/tiles/pisow.jpeg");
-        piso2 = Recursos.cargarImagen("assets/tiles/pisow2.jpeg");
-        pared = Recursos.cargarImagen("assets/tiles/tile_pared.png");
+        piso = Recursos.cargarImagen("assets/tiles/pisow3.JPG");
+        piso2 = Recursos.cargarImagen("assets/tiles/pisow4.JPG");
+        pared = Recursos.cargarImagen("assets/tiles/tile_pared2.JPG");
         cofreCerrado = Recursos.cargarImagen("assets/sprites/objetos/cofre_cerrado.png");
         cofreAbierto = Recursos.cargarImagen("assets/sprites/objetos/cofre_abierto.png");
         salida = Recursos.cargarImagen("assets/sprites/objetos/salida.png");
