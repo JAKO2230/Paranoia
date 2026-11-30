@@ -173,6 +173,7 @@ public class PanelJuego extends JPanel {
         dibujarHumano(g2);
     }
 
+
     private void dibujarHud(Graphics2D g) {
         g.setColor(COLOR_HUD);
         g.fillRect(0, 0, getWidth(), ALTO_HUD);
@@ -183,26 +184,42 @@ public class PanelJuego extends JPanel {
         g.drawLine(0, ALTO_HUD - 1, getWidth(), ALTO_HUD - 1);
         g.drawLine(0, 540, getWidth(), 540);
 
-        g.setFont(getFuente(12f));
+        g.setFont(getFuente(11f));
         g.setColor(Color.WHITE);
-        g.drawString("NIVEL " + juego.getNivelActual() + "/6", 16, 35);
+        g.drawString("NVL " + juego.getNivelActual() + "/6", 14, 35);
+
+        // 3 corazones pixel-art
+        int vidas = juego.getVidas();
+        for (int i = 0; i < 3; i++) {
+            int cx = 105 + (i * 22);
+            int cy = 23;
+            g.setColor(i < vidas ? new Color(235, 65, 75) : new Color(55, 60, 72));
+            g.fillRect(cx + 2, cy, 5, 4);
+            g.fillRect(cx + 9, cy, 5, 4);
+            g.fillRect(cx, cy + 3, 16, 5);
+            g.fillRect(cx + 2, cy + 8, 12, 3);
+            g.fillRect(cx + 5, cy + 11, 6, 3);
+            g.fillRect(cx + 7, cy + 14, 2, 2);
+        }
 
         if (juego.isCofreAbierto()) {
             g.setColor(new Color(120, 235, 135));
-            g.drawString("COFRE: ABIERTO", 125, 35);
+            g.drawString("COFRE:OK", 185, 35);
         } else {
             g.setColor(COLOR_ACENTO);
-            g.drawString("COFRE: CERRADO", 125, 35);
+            g.drawString("COFRE:NO", 185, 35);
         }
 
         g.setColor(new Color(220, 225, 235));
-        g.drawString("WASD", 315, 35);
-        g.drawString(textoModo.toUpperCase(), 390, 35);
+        g.drawString("WASD", 285, 35);
+        g.drawString(textoModo.toUpperCase(), 350, 35);
 
         g.setColor(new Color(175, 185, 205));
         g.setFont(getFuente(11f));
         g.drawString("ABRE EL COFRE, LLEGA A LA SALIDA Y ESCAPA.   [ESC] MENÚ", 16, 575);
     }
+
+
     private void dibujarPiso(Graphics g, int px, int py, int x, int y) {
         boolean variante = esPisoVariante(x, y);
         Image imagen = variante ? piso2 : piso;
@@ -300,6 +317,11 @@ public class PanelJuego extends JPanel {
         int py = juego.getHumanoY() * TAM + ALTO_HUD;
         String direccion = juego.getDireccionHumano();
         Image imagen = animHumano.getFrame(direccion, frameActual);
+
+        if (juego.isHumanoInvulnerable() && (frameActual % 2 == 0)) {
+            return;
+        }
+
 
         if (imagen != null) {
             g.drawImage(imagen, px, py, TAM, TAM, this);

@@ -167,12 +167,8 @@ public class JuegoController {
                         final Juego juegoActual = juego;
                         if (juegoActual != null) {
                             juegoActual.moverMonstruoAuto();
-                            if (juegoActual.isHumanoAtrapado()) {
-                                SwingUtilities.invokeLater(new Runnable() {
-                                    public void run() {
-                                        revisarEstado();
-                                    }
-                                });
+                            if (juegoActual.isHumanoAtrapado() || juegoActual.getVidas() < 3) {
+                                SwingUtilities.invokeLater(() -> revisarEstado());
                             }
                         }
                     }
@@ -267,6 +263,11 @@ public class JuegoController {
 
         Juego juegoActual = juego;
 
+        if (juegoActual.consumirDanoReciente()) {
+            GestorAudio.reproducirEfecto("sfx_dano.wav", -1.0f);
+            panelJuego.repaint();
+        }
+
         if (juegoActual.isHumanoAtrapado()) {
             terminarDerrota();
             return;
@@ -285,12 +286,12 @@ public class JuegoController {
         if (juegoActual.isPuzzlePendiente()) {
             boolean abrir = juegoActual.consumirPuzzlePendiente();
             if (abrir) {
-                // espero a que el jugador suelte la tecla para abrir el diálogo
                 puzzleAbierto = true;
                 puzzlePendienteAbrir = true;
             }
         }
     }
+
 
     // el teclado avisa cuando se suelta una tecla
     public void soltarTecla() {
@@ -338,6 +339,7 @@ public class JuegoController {
     private void pasarNivel() {
         transicionando = true;
 
+
         int nivel = juego.getNivelActual();
         if (nivel >= 6) {
             terminarVictoria();
@@ -350,12 +352,16 @@ public class JuegoController {
 
 
         Juego siguiente = CargadorNivel.cargarNivel(nivel + 1);
+        int vidasActuales = juego.getVidas();
         if (siguiente == null) {
             transicionando = false;
             ventana.mostrarMensaje("Error", "No se pudo cargar el siguiente nivel.");
             volverAlMenu();
             return;
         }
+
+        siguiente.setVidas(vidasActuales);
+
 
         juego = siguiente;
         panelJuego.setJuego(siguiente);
@@ -391,12 +397,12 @@ public class JuegoController {
         estado = "PERDIDO";
         monstruoActivo = false;
         GestorAudio.detenerMusica();
-        GestorAudio.reproducirEfecto("sfx_dano.wav", -1.0f);
         GestorAudio.reproducirEfecto("sfx_game_over.wav", -1.0f);
 
-        ventana.mostrarMensaje("Derrota", "El monstruo te atrapó. Vuelve a intentarlo.");
+        ventana.mostrarMensaje("Derrota", "Te quedaste sin vidas. Vuelve a intentarlo.");
         volverAlMenu();
     }
+
 
 
     public boolean isJugando() {

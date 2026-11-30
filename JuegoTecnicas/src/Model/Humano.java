@@ -1,37 +1,50 @@
 package Model;
-public class Humano {
 
-    private int x;
-    private int y;
-    private String direccion;
+public class Humano extends Entidad {
+
+    private final int inicioX;
+    private final int inicioY;
+    private int vidas;
+    private long invulnerableHasta;
 
     public Humano(int x, int y) {
-        this.x = x;
-        this.y = y;
+        super(x, y);
+        this.inicioX = x;
+        this.inicioY = y;
+        this.vidas = 3;
+        this.invulnerableHasta = 0;
+    }
+
+    public void reiniciarPosicion() {
+        this.x = inicioX;
+        this.y = inicioY;
         this.direccion = "abajo";
     }
 
-    public int getX() {
-        return x;
+    public int getVidas() {
+        return vidas;
     }
 
-    public void setX(int x) {
-        this.x = x;
+    public void setVidas(int vidas) {
+        this.vidas = vidas;
     }
 
-    public int getY() {
-        return y;
+    public void restarVida() {
+        if (vidas > 0) {
+            vidas--;
+        }
     }
 
-    public void setY(int y) {
-        this.y = y;
+    public boolean esInvulnerable() {
+        return System.currentTimeMillis() < invulnerableHasta;
     }
 
-    public String getDireccion() {
-        return direccion;
+    public void activarInvulnerabilidad(long milisegundos) {
+        this.invulnerableHasta = System.currentTimeMillis() + milisegundos;
     }
 
-    public void setDireccion(String direccion) {
-        this.direccion = direccion;
+    @Override
+    public String getTipo() {
+        return "HUMANO";
     }
 }

@@ -14,6 +14,7 @@ public class Juego {
     private boolean cofreAbierto;
     private boolean puzzlePendiente;
     private boolean humanoAtrapado;
+    private boolean danoReciente;
     private boolean nivelCompletado;
     private boolean juegoGanado;
 
@@ -210,9 +211,41 @@ public class Juego {
 
     private synchronized void revisarChoque() {
         if (humano.getX() == monstruo.getX() && humano.getY() == monstruo.getY()) {
-            humanoAtrapado = true;
+            if (humano.esInvulnerable()) {
+                return;
+            }
+            humano.restarVida();
+            danoReciente = true;
+
+            if (humano.getVidas() <= 0) {
+                humanoAtrapado = true;
+            } else {
+                humano.reiniciarPosicion();
+                humano.activarInvulnerabilidad(2500);
+            }
         }
     }
+
+    public synchronized boolean consumirDanoReciente() {
+        if (!danoReciente) {
+            return false;
+        }
+        danoReciente = false;
+        return true;
+    }
+
+    public synchronized int getVidas() {
+        return humano.getVidas();
+    }
+
+    public synchronized void setVidas(int vidas) {
+        humano.setVidas(vidas);
+    }
+
+    public synchronized boolean isHumanoInvulnerable() {
+        return humano.esInvulnerable();
+    }
+
 
     public synchronized void abrirCofre() {
         cofre.abrir();
