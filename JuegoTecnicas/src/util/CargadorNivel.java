@@ -4,14 +4,14 @@ import Model.Cofre;
 import Model.Humano;
 import Model.Juego;
 import Model.Laberinto;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Random;
 import Model.Monstruo;
 import java.io.BufferedReader;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Random;
 
 public class CargadorNivel {
 
@@ -33,7 +33,7 @@ public class CargadorNivel {
         int salidaX = -1;
         int salidaY = -1;
 
-        // primero lleno el mapa con paredes por si falta una fila
+        // Primero lleno el mapa con paredes por si falta una fila
         for (int y = 0; y < FILAS; y++) {
             for (int x = 0; x < COLUMNAS; x++) {
                 mapa[y][x] = '#';
@@ -62,7 +62,7 @@ public class CargadorNivel {
                 }
             }
 
-            // busco las letras importantes del mapa
+            // Busco las letras importantes del mapa
             for (int y = 0; y < FILAS; y++) {
                 for (int x = 0; x < COLUMNAS; x++) {
                     char celda = mapa[y][x];
@@ -100,41 +100,37 @@ public class CargadorNivel {
             }
         }
 
-        // reviso que el mapa tenga todo lo necesario
+        // Reviso que el mapa tenga todo lo necesario
         if (humanoX == -1 || monstruoX == -1 || cofreX == -1 || salidaX == -1) {
             System.out.println("El nivel " + numero + " no tiene H, M, C o S.");
             return null;
         }
 
+        Laberinto laberinto = new Laberinto(mapa);
 
-        // Colocar 1 Vida ('V'), 1 Bomba ('B') y 1 Escudo ('E') en celdas libres aleatorias
-        List<int[]> celdasLibres = new ArrayList<>();
+        // Colocar 1 Vida ('V'), 1 Bomba ('B') y 1 Escudo ('E') solo en celdas alcanzables (recursividad)
+        List<int[]> celdasAlcanzables = new ArrayList<>();
         for (int y = 1; y < FILAS - 1; y++) {
             for (int x = 1; x < COLUMNAS - 1; x++) {
-                if (mapa[y][x] == '.') {
-                    celdasLibres.add(new int[]{x, y});
+                if (laberinto.getCelda(x, y) == '.'
+                        && laberinto.esAlcanzable(humanoX, humanoY, x, y)) {
+                    celdasAlcanzables.add(new int[]{x, y});
                 }
             }
         }
-        Collections.shuffle(celdasLibres, new Random());
-        if (celdasLibres.size() >= 3) {
-            int[] posV = celdasLibres.get(0);
-            mapa[posV[1]][posV[0]] = 'V';
 
-            int[] posB = celdasLibres.get(1);
-            mapa[posB[1]][posB[0]] = 'B';
+        Collections.shuffle(celdasAlcanzables, new Random());
+        if (celdasAlcanzables.size() >= 3) {
+            int[] posV = celdasAlcanzables.get(0);
+            laberinto.setCelda(posV[0], posV[1], 'V');
 
-            int[] posE = celdasLibres.get(2);
-            mapa[posE[1]][posE[0]] = 'E';
+            int[] posB = celdasAlcanzables.get(1);
+            laberinto.setCelda(posB[0], posB[1], 'B');
+
+            int[] posE = celdasAlcanzables.get(2);
+            laberinto.setCelda(posE[0], posE[1], 'E');
         }
 
-
-        if (!celdasLibres.isEmpty()) {
-            int[] elegida = celdasLibres.get(new Random().nextInt(celdasLibres.size()));
-            mapa[elegida[1]][elegida[0]] = 'V';
-        }
-
-        Laberinto laberinto = new Laberinto(mapa);
         Humano humano = new Humano(humanoX, humanoY);
         Monstruo monstruo = new Monstruo(monstruoX, monstruoY);
         Cofre cofre = new Cofre(cofreX, cofreY);
