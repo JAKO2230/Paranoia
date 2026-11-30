@@ -40,6 +40,7 @@ public class PanelMenu extends JPanel {
     private JButton botonDosJugadores;
     private JButton botonVolver;
     private JButton botonInicio;
+    private JButton botonRanking;
 
     private Image fondo;
     private Image logoUam;
@@ -56,9 +57,11 @@ public class PanelMenu extends JPanel {
         fondo = Recursos.cargarImagen("assets/ui/fondo_menu1.png");
         logoUam = Recursos.cargarImagen("assets/ui/Logo UAM - oficial.png");
 
-        botonIniciar = crearBoton("INICIAR", 285, 340, 230, 44);
-        botonInstrucciones = crearBoton("INSTRUCCIONES", 285, 396, 230, 44);
-        botonSalir = crearBoton("SALIR", 285, 452, 230, 44);
+        botonIniciar = crearBoton("INICIAR", 275, 315, 250, 42);
+        botonRanking = crearBoton("RANKING TOP 3", 275, 367, 250, 42);
+        botonInstrucciones = crearBoton("INSTRUCCIONES", 275, 419, 250, 42);
+        botonSalir = crearBoton("SALIR", 275, 471, 250, 42);
+
 
         botonUnJugador = crearBoton("1 JUGADOR", 285, 225, 230, 44);
         botonDosJugadores = crearBoton("2 JUGADORES", 285, 285, 230, 44);
@@ -168,6 +171,7 @@ public class PanelMenu extends JPanel {
         pantallaActual = PANTALLA_BIENVENIDA;
         botonIniciar.setVisible(true);
         botonInstrucciones.setVisible(true);
+        botonRanking.setVisible(true);
         botonSalir.setVisible(true);
         botonUnJugador.setVisible(false);
         botonDosJugadores.setVisible(false);
@@ -180,6 +184,7 @@ public class PanelMenu extends JPanel {
         pantallaActual = PANTALLA_INSTRUCCIONES;
         botonIniciar.setVisible(false);
         botonInstrucciones.setVisible(false);
+        botonRanking.setVisible(false);
         botonSalir.setVisible(false);
         botonUnJugador.setVisible(false);
         botonDosJugadores.setVisible(false);
@@ -192,6 +197,7 @@ public class PanelMenu extends JPanel {
         pantallaActual = PANTALLA_MODO;
         botonIniciar.setVisible(false);
         botonInstrucciones.setVisible(false);
+        botonRanking.setVisible(false);
         botonSalir.setVisible(false);
         botonUnJugador.setVisible(true);
         botonDosJugadores.setVisible(true);
@@ -289,15 +295,15 @@ public class PanelMenu extends JPanel {
 
 
     private void dibujarBienvenida(Graphics2D g) {
-        dibujarTituloConSombra(g, NOMBRE_JUEGO, 155, getFuente(46f), COLOR_ACENTO);
+        dibujarTituloConSombra(g, NOMBRE_JUEGO, 145, getFuente(46f), COLOR_ACENTO);
 
-        dibujarCajaSimple(g, 155, 195, 490, 100);
+        dibujarCajaSimple(g, 150, 175, 500, 118);
 
-        dibujarTextoCentrado(g, MATERIA, 226,
+        dibujarTextoCentrado(g, MATERIA, 205,
                 getFuente(14f), Color.WHITE);
-        dibujarTextoCentrado(g, INTEGRANTES, 253,
+        dibujarTextoCentrado(g, INTEGRANTES, 239,
                 getFuente(12f), new Color(215, 220, 230));
-        dibujarTextoCentrado(g, UNIVERSIDAD, 278,
+        dibujarTextoCentrado(g, UNIVERSIDAD, 275,
                 getFuente(11f), new Color(165, 175, 195));
     }
 
@@ -375,4 +381,13 @@ public class PanelMenu extends JPanel {
         int x = (getWidth() - medidas.stringWidth(texto)) / 2;
         g.drawString(texto, x, y);
     }
+
+    public JButton getBotonRanking() {
+        return botonRanking;
+    }
+
+    public Font getFuenteBase() {
+        return fuenteBase;
+    }
+
 }

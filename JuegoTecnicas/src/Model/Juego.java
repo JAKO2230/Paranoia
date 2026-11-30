@@ -150,7 +150,6 @@ public class Juego {
         }
 
         revisarChoque();
-        puntaje = Math.max(0, puntaje - 50);
         return true;
     }
 

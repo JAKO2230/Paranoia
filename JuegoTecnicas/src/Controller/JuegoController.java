@@ -4,6 +4,7 @@ import Model.Juego;
 import Model.Puzzle;
 import util.CargadorNivel;
 import View.DialogoPuzzle;
+import View.DialogoNombre;
 import View.PanelJuego;
 import View.PanelMenu;
 import View.VentanaPrincipal;
@@ -19,6 +20,7 @@ public class JuegoController {
     private PanelJuego panelJuego;
     private TecladoListener teclado;
 
+    private String nombreJugadorActual = "JUGADOR";
     private volatile Juego juego;
     private volatile String estado;
     private volatile boolean puzzleAbierto;
@@ -61,6 +63,12 @@ public class JuegoController {
             }
         });
 
+        menu.getBotonRanking().addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                ventana.mostrarMensaje("TOP 3 MEJORES PUNTAJES", util.GestorRanking.obtenerTextoTop3());
+            }
+        });
+
         menu.getBotonInstrucciones().addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
                 menu.mostrarInstrucciones();
@@ -98,6 +106,7 @@ public class JuegoController {
             }
         });
     }
+
 
     private void configurarCierreVentana() {
         ventana.addWindowListener(new WindowAdapter() {
@@ -179,6 +188,12 @@ public class JuegoController {
     }
 
     public void iniciarJuego(boolean unJugador) {
+        String nombre = DialogoNombre.pedirNombre(ventana, ventana.getPanelMenu().getFuenteBase());
+        if (nombre == null) {
+            return;
+        }
+        this.nombreJugadorActual = nombre;
+
         Juego nuevoJuego = CargadorNivel.cargarNivel(1);
         if (nuevoJuego == null) {
             ventana.mostrarMensaje("Error", "No se pudo cargar el nivel 1.");
@@ -400,6 +415,7 @@ public class JuegoController {
         panelJuego.requestFocusInWindow();
     }
 
+
     private void terminarVictoria() {
         if (!estado.equals("JUGANDO")) {
             return;
@@ -410,7 +426,13 @@ public class JuegoController {
         GestorAudio.detenerMusica();
         GestorAudio.reproducirEfecto("sfx_nivel_completado.wav", -1.0f);
 
-        ventana.mostrarMensaje("¡Victoria!", "¡Conseguiste abrir los 6 cofres y escapar! Ganaste.");
+        Model.RegistroPuntaje registro = new Model.RegistroPuntaje(
+                nombreJugadorActual, juego.getPuntaje(), segundos, juego.getNivelActual());
+        util.GestorRanking.guardarPuntaje(registro);
+        String top3 = util.GestorRanking.obtenerTextoTop3();
+
+        ventana.mostrarMensaje("¡Victoria! - " + juego.getPuntaje() + " PTS",
+                "¡Conseguiste abrir los 6 cofres y escapar!\n\nTOP 3:\n" + top3);
         volverAlMenu();
     }
 
@@ -424,9 +446,16 @@ public class JuegoController {
         GestorAudio.detenerMusica();
         GestorAudio.reproducirEfecto("sfx_game_over.wav", -1.0f);
 
-        ventana.mostrarMensaje("Derrota", "Te quedaste sin vidas. Vuelve a intentarlo.");
+        Model.RegistroPuntaje registro = new Model.RegistroPuntaje(
+                nombreJugadorActual, juego.getPuntaje(), segundos, juego.getNivelActual());
+        util.GestorRanking.guardarPuntaje(registro);
+        String top3 = util.GestorRanking.obtenerTextoTop3();
+
+        ventana.mostrarMensaje("Derrota - " + juego.getPuntaje() + " PTS",
+                "Te quedaste sin vidas. Vuelve a intentarlo.\n\nTOP 3:\n" + top3);
         volverAlMenu();
     }
+
 
 
 
