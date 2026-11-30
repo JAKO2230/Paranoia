@@ -43,10 +43,7 @@ public class PanelJuego extends JPanel {
     private volatile int frameActual = 0;
 
     public PanelJuego() {
-        setPreferredSize(new Dimension(800, 600));
-        setBackground(Color.BLACK);
-        setLayout(null);
-        setFocusable(true);
+
 
         fuenteBase = cargarFuentePersonalizada("assets/fuentes/Silkscreen-Bold.ttf");
         textoModo = "";
@@ -56,6 +53,14 @@ public class PanelJuego extends JPanel {
         labelTiempo.setFont(getFuente(12f));
         labelTiempo.setBounds(635, 18, 155, 25);
         add(labelTiempo);
+
+
+
+        setPreferredSize(new Dimension(800, 600));
+        setBackground(Color.BLACK);
+        setLayout(null);
+        setFocusable(true);
+
 
         piso = Recursos.cargarImagen("assets/tiles/pisow3.JPG");
         piso2 = Recursos.cargarImagen("assets/tiles/pisow4.JPG");
@@ -133,6 +138,7 @@ public class PanelJuego extends JPanel {
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
 
+
         Graphics2D g2 = (Graphics2D) g;
         g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
 
@@ -165,6 +171,8 @@ public class PanelJuego extends JPanel {
                     dibujarCofre(g2, px, py);
                 } else if (celda == 'S') {
                     dibujarSalida(g2, px, py);
+                } else if (celda == 'V') {
+                    dibujarItemVida(g2, px, py);
                 }
             }
         }
@@ -184,14 +192,14 @@ public class PanelJuego extends JPanel {
         g.drawLine(0, ALTO_HUD - 1, getWidth(), ALTO_HUD - 1);
         g.drawLine(0, 540, getWidth(), 540);
 
-        g.setFont(getFuente(11f));
+        // --- BARRA SUPERIOR ---
+        g.setFont(getFuente(12f));
         g.setColor(Color.WHITE);
-        g.drawString("NVL " + juego.getNivelActual() + "/6", 14, 35);
+        g.drawString("NVL " + juego.getNivelActual() + "/6", 16, 35);
 
-        // 3 corazones pixel-art
         int vidas = juego.getVidas();
         for (int i = 0; i < 3; i++) {
-            int cx = 105 + (i * 22);
+            int cx = 112 + (i * 22);
             int cy = 23;
             g.setColor(i < vidas ? new Color(235, 65, 75) : new Color(55, 60, 72));
             g.fillRect(cx + 2, cy, 5, 4);
@@ -204,20 +212,29 @@ public class PanelJuego extends JPanel {
 
         if (juego.isCofreAbierto()) {
             g.setColor(new Color(120, 235, 135));
-            g.drawString("COFRE:OK", 185, 35);
+            g.drawString("COFRE: OK", 198, 35);
         } else {
             g.setColor(COLOR_ACENTO);
-            g.drawString("COFRE:NO", 185, 35);
+            g.drawString("COFRE: NO", 198, 35);
         }
 
-        g.setColor(new Color(220, 225, 235));
-        g.drawString("WASD", 285, 35);
-        g.drawString(textoModo.toUpperCase(), 350, 35);
 
-        g.setColor(new Color(175, 185, 205));
+        g.setColor(Color.WHITE);
+        g.drawString("PTS " + String.format("%04d", juego.getPuntaje()), 365, 35);
+
+
+
+        // --- BARRA INFERIOR ---
         g.setFont(getFuente(11f));
-        g.drawString("ABRE EL COFRE, LLEGA A LA SALIDA Y ESCAPA.   [ESC] MENÚ", 16, 575);
+        g.setColor(new Color(175, 185, 205));
+        g.drawString("[ESC] MENU", 16, 575);
+
+
+        g.setColor(new Color(220, 225, 235));
+        g.drawString("HUMANO: WASD  |  " + textoModo.toUpperCase(), 470, 575);
     }
+
+
 
 
     private void dibujarPiso(Graphics g, int px, int py, int x, int y) {
@@ -302,6 +319,7 @@ public class PanelJuego extends JPanel {
             g.drawRect(px + 5, py + 5, 22, 25);
         }
 
+
         if (juego.isCofreAbierto()) {
             g.setColor(new Color(80, 255, 100));
             g.drawRect(px + 1, py + 1, TAM - 3, TAM - 3);
@@ -311,6 +329,18 @@ public class PanelJuego extends JPanel {
             g.setColor(new Color(230, 200, 70));
             g.fillOval(px + 14, py + 18, 4, 4);
         }
+    }
+
+    private void dibujarItemVida(Graphics g, int px, int py) {
+        int cx = px + 8;
+        int cy = py + 9 + (frameActual % 2);
+        g.setColor(new Color(240, 60, 80));
+        g.fillRect(cx + 2, cy, 5, 4);
+        g.fillRect(cx + 9, cy, 5, 4);
+        g.fillRect(cx, cy + 3, 16, 5);
+        g.fillRect(cx + 2, cy + 8, 12, 3);
+        g.fillRect(cx + 5, cy + 11, 6, 3);
+        g.fillRect(cx + 7, cy + 14, 2, 2);
     }
     private void dibujarHumano(Graphics g) {
         int px = juego.getHumanoX() * TAM;

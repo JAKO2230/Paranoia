@@ -268,6 +268,12 @@ public class JuegoController {
             panelJuego.repaint();
         }
 
+        if (juegoActual.consumirItemRecogido()) {
+            GestorAudio.reproducirEfecto("sfx_abrir_cofre.wav", -3.0f);
+            panelJuego.repaint();
+        }
+
+
         if (juegoActual.isHumanoAtrapado()) {
             terminarDerrota();
             return;
@@ -340,6 +346,7 @@ public class JuegoController {
         transicionando = true;
 
 
+
         int nivel = juego.getNivelActual();
         if (nivel >= 6) {
             terminarVictoria();
@@ -351,14 +358,19 @@ public class JuegoController {
         ventana.mostrarMensaje("Nivel superado", "¡Pasaste al nivel " + (nivel + 1) + "!");
 
 
-        Juego siguiente = CargadorNivel.cargarNivel(nivel + 1);
         int vidasActuales = juego.getVidas();
+        int puntajeActual = juego.getPuntaje();
+        Juego siguiente = CargadorNivel.cargarNivel(nivel + 1);
         if (siguiente == null) {
             transicionando = false;
             ventana.mostrarMensaje("Error", "No se pudo cargar el siguiente nivel.");
             volverAlMenu();
             return;
         }
+
+        siguiente.setVidas(vidasActuales);
+        siguiente.setPuntaje(puntajeActual);
+
 
         siguiente.setVidas(vidasActuales);
 

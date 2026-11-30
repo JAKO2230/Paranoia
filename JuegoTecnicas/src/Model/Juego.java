@@ -11,6 +11,8 @@ public class Juego {
     private int salidaX;
     private int salidaY;
 
+    private int puntaje;
+    private boolean itemRecogidoReciente;
     private boolean cofreAbierto;
     private boolean puzzlePendiente;
     private boolean humanoAtrapado;
@@ -22,6 +24,8 @@ public class Juego {
         this.laberinto = laberinto;
         this.humano = humano;
         this.monstruo = monstruo;
+        this.puntaje = 0;
+        this.itemRecogidoReciente = false;
         this.cofre = cofre;
         this.nivelActual = nivelActual;
         this.cofreAbierto = false;
@@ -70,6 +74,17 @@ public class Juego {
             humano.setDireccion("arriba");
         }
 
+        char celdaActual = laberinto.getCelda(nuevaX, nuevaY);
+        if (celdaActual == 'V') {
+            laberinto.setCelda(nuevaX, nuevaY, '.');
+            if (humano.getVidas() < 3) {
+                humano.setVidas(humano.getVidas() + 1);
+            }
+            puntaje += 100;
+            itemRecogidoReciente = true;
+        }
+
+
         // si llegó al cofre y sigue cerrado, activo el puzzle
         if (nuevaX == cofre.getX() && nuevaY == cofre.getY() && !cofreAbierto) {
             puzzlePendiente = true;
@@ -85,6 +100,7 @@ public class Juego {
         // la salida solo funciona cuando el cofre está abierto
         if (nuevaX == salidaX && nuevaY == salidaY && cofreAbierto) {
             nivelCompletado = true;
+            puntaje += 300;
             if (nivelActual == 6) {
                 juegoGanado = true;
             }
@@ -121,6 +137,7 @@ public class Juego {
         }
 
         revisarChoque();
+        puntaje = Math.max(0, puntaje - 50);
         return true;
     }
 
@@ -215,6 +232,7 @@ public class Juego {
                 return;
             }
             humano.restarVida();
+            puntaje = Math.max(0, puntaje - 100);
             danoReciente = true;
 
             if (humano.getVidas() <= 0) {
@@ -225,6 +243,7 @@ public class Juego {
             }
         }
     }
+
 
     public synchronized boolean consumirDanoReciente() {
         if (!danoReciente) {
@@ -250,6 +269,7 @@ public class Juego {
     public synchronized void abrirCofre() {
         cofre.abrir();
         cofreAbierto = true;
+        puntaje += 150;
         puzzlePendiente = false;
     }
 
@@ -333,4 +353,20 @@ public class Juego {
     public Laberinto getLaberinto() {
         return laberinto;
     }
+    public synchronized int getPuntaje() {
+        return puntaje;
+    }
+
+    public synchronized void setPuntaje(int puntaje) {
+        this.puntaje = puntaje;
+    }
+
+    public synchronized boolean consumirItemRecogido() {
+        if (!itemRecogidoReciente) {
+            return false;
+        }
+        itemRecogidoReciente = false;
+        return true;
+    }
+
 }

@@ -4,6 +4,9 @@ import Model.Cofre;
 import Model.Humano;
 import Model.Juego;
 import Model.Laberinto;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
 import Model.Monstruo;
 import java.io.BufferedReader;
 import java.io.InputStream;
@@ -100,6 +103,20 @@ public class CargadorNivel {
         if (humanoX == -1 || monstruoX == -1 || cofreX == -1 || salidaX == -1) {
             System.out.println("El nivel " + numero + " no tiene H, M, C o S.");
             return null;
+        }
+
+        // Colocar 1 ítem de vida ('V') en una celda libre aleatoria
+        List<int[]> celdasLibres = new ArrayList<>();
+        for (int y = 1; y < FILAS - 1; y++) {
+            for (int x = 1; x < COLUMNAS - 1; x++) {
+                if (mapa[y][x] == '.') {
+                    celdasLibres.add(new int[]{x, y});
+                }
+            }
+        }
+        if (!celdasLibres.isEmpty()) {
+            int[] elegida = celdasLibres.get(new Random().nextInt(celdasLibres.size()));
+            mapa[elegida[1]][elegida[0]] = 'V';
         }
 
         Laberinto laberinto = new Laberinto(mapa);
