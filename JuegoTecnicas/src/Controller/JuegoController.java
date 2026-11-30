@@ -3,7 +3,6 @@ package Controller;
 import Model.Juego;
 import Model.Puzzle;
 import util.CargadorNivel;
-import util.Sonido;
 import View.DialogoPuzzle;
 import View.PanelJuego;
 import View.PanelMenu;
@@ -94,7 +93,7 @@ public class JuegoController {
 
         menu.getBotonSalir().addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
-                Sonido.detenerMusica();
+                GestorAudio.detenerMusica();
                 System.exit(0);
             }
         });
@@ -106,7 +105,7 @@ public class JuegoController {
                 corriendo = false;
                 cronometroActivo = false;
                 monstruoActivo = false;
-                Sonido.detenerMusica();
+                GestorAudio.detenerMusica();
             }
         });
     }
@@ -210,8 +209,7 @@ public class JuegoController {
         ventana.mostrarJuego();
         panelJuego.requestFocusInWindow();
 
-        Sonido.detenerMusica();
-        Sonido.reproducirMusica("juego.wav");
+        GestorAudio.reproducirMusica("gameplay_dreamcore_loop.wav", -6.0f);
     }
 
     public void volverAlMenu() {
@@ -223,8 +221,8 @@ public class JuegoController {
 
         ventana.getPanelMenu().mostrarBienvenida();
         ventana.mostrarMenu();
-        Sonido.detenerMusica();
-        Sonido.reproducirMusica("menu.wav");
+        GestorAudio.detenerMusica();
+        GestorAudio.reproducirMusica("menu_dreamcore_32s_loop.wav", -6.0f);
     }
 
     public void moverHumano(int dx, int dy) {
@@ -239,7 +237,8 @@ public class JuegoController {
 
         boolean seMovio = juegoActual.moverHumano(dx, dy);
         if (seMovio) {
-            Sonido.reproducirEfecto("paso.wav");
+           // GestorAudio.reproducirMusica("sfx_pasos.wav", -5.0f);
+
         }
         revisarEstado();
     }
@@ -256,7 +255,7 @@ public class JuegoController {
 
         boolean seMovio = juegoActual.moverMonstruo(dx, dy);
         if (seMovio) {
-            Sonido.reproducirEfecto("paso.wav");
+           // GestorAudio.reproducirEfecto("sfx_pasos.wav", -5.0f);
         }
         revisarEstado();
     }
@@ -323,12 +322,14 @@ public class JuegoController {
 
         if (puzzle.esCorrecta(respuesta)) {
             juegoActual.abrirCofre();
-            Sonido.reproducirEfecto("cofre_abrir.wav");
+            GestorAudio.reproducirEfecto("sfx_puzle_resuelto.wav", -2.0f);
+            GestorAudio.reproducirEfecto("sfx_abrir_cofre.wav", -2.0f);
             ventana.mostrarMensaje("Cofre abierto", "¡Correcto! La salida ya está habilitada.");
         } else {
-            Sonido.reproducirEfecto("puzzle_error.wav");
+            GestorAudio.reproducirEfecto("sfx_puzle_error.wav", -2.0f);
             ventana.mostrarMensaje("Respuesta incorrecta", "No era esa. Aléjate del cofre y vuelve a intentarlo.");
         }
+
 
         puzzleAbierto = false;
         panelJuego.requestFocusInWindow();
@@ -340,10 +341,13 @@ public class JuegoController {
         int nivel = juego.getNivelActual();
         if (nivel >= 6) {
             terminarVictoria();
+            GestorAudio.reproducirEfecto("sfx_nivel_completado.wav", -1.0f);
             return;
         }
 
+        GestorAudio.reproducirEfecto("sfx_pasar_puerta.wav", -2.0f);
         ventana.mostrarMensaje("Nivel superado", "¡Pasaste al nivel " + (nivel + 1) + "!");
+
 
         Juego siguiente = CargadorNivel.cargarNivel(nivel + 1);
         if (siguiente == null) {
@@ -372,8 +376,8 @@ public class JuegoController {
 
         estado = "GANADO";
         monstruoActivo = false;
-        Sonido.detenerMusica();
-        Sonido.reproducirEfecto("victoria.wav");
+        GestorAudio.detenerMusica();
+        GestorAudio.reproducirEfecto("sfx_nivel_completado.wav", -1.0f);
 
         ventana.mostrarMensaje("¡Victoria!", "¡Conseguiste abrir los 6 cofres y escapar! Ganaste.");
         volverAlMenu();
@@ -386,12 +390,14 @@ public class JuegoController {
 
         estado = "PERDIDO";
         monstruoActivo = false;
-        Sonido.detenerMusica();
-        Sonido.reproducirEfecto("derrota.wav");
+        GestorAudio.detenerMusica();
+        GestorAudio.reproducirEfecto("sfx_dano.wav", -1.0f);
+        GestorAudio.reproducirEfecto("sfx_game_over.wav", -1.0f);
 
         ventana.mostrarMensaje("Derrota", "El monstruo te atrapó. Vuelve a intentarlo.");
         volverAlMenu();
     }
+
 
     public boolean isJugando() {
         return estado.equals("JUGANDO");

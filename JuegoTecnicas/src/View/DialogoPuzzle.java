@@ -7,6 +7,7 @@ import java.awt.Color;
 import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Font;
+import Controller.GestorAudio;
 import java.awt.FontMetrics;
 import java.awt.Frame;
 import java.awt.Graphics;
@@ -85,6 +86,7 @@ public class DialogoPuzzle extends JDialog {
         for (String opcion : opciones) {
             JButton btnOpcion = new BotonDialogo(opcion.toUpperCase(), false);
             btnOpcion.addActionListener(e -> {
+                GestorAudio.reproducirEfecto("sfx_clic_boton.wav", -2.0f);
                 respuesta = opcion;
                 dispose();
             });
@@ -94,6 +96,7 @@ public class DialogoPuzzle extends JDialog {
         JButton botonCancelar = new BotonDialogo("CANCELAR", true);
         botonCancelar.setPreferredSize(new Dimension(0, 34));
         botonCancelar.addActionListener(e -> {
+            GestorAudio.reproducirEfecto("sfx_clic_boton.wav", -2.0f);
             respuesta = null;
             dispose();
         });

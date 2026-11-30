@@ -6,6 +6,7 @@ import java.awt.Color;
 import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Font;
+import Controller.GestorAudio;
 import java.awt.FontMetrics;
 import java.awt.GradientPaint;
 import java.awt.Graphics;
@@ -96,12 +97,16 @@ public class PanelMenu extends JPanel {
     private Font getFuente(float tamano) {
         return fuenteBase.deriveFont(Font.PLAIN, tamano);
     }
+
+
     private JButton crearBoton(String texto, int x, int y, int ancho, int alto) {
         JButton boton = new BotonMenu(texto);
         boton.setBounds(x, y, ancho, alto);
+        boton.addActionListener(e -> GestorAudio.reproducirEfecto("sfx_clic_boton.wav", -2.0f));
         add(boton);
         return boton;
     }
+
 
     private class BotonMenu extends JButton {
 

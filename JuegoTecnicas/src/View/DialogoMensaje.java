@@ -6,6 +6,7 @@ import java.awt.Color;
 import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Font;
+import Controller.GestorAudio;
 import java.awt.FontMetrics;
 import java.awt.Frame;
 import java.awt.Graphics;
@@ -69,7 +70,11 @@ public class DialogoMensaje extends JDialog {
         contenedor.add(areaMensaje, BorderLayout.CENTER);
 
         JButton botonAceptar = new BotonAceptar("ACEPTAR");
-        botonAceptar.addActionListener(e -> dispose());
+        botonAceptar.addActionListener(e -> {
+            GestorAudio.reproducirEfecto("sfx_clic_boton.wav", -2.0f);
+            dispose();
+        });
+
 
         JPanel panelBoton = new JPanel();
         panelBoton.setOpaque(false);
