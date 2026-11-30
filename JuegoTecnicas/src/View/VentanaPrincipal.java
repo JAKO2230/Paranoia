@@ -3,7 +3,6 @@ package View;
 import java.awt.CardLayout;
 import java.awt.Dimension;
 import javax.swing.JFrame;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 
 public class VentanaPrincipal extends JFrame {
@@ -50,6 +49,6 @@ public class VentanaPrincipal extends JFrame {
     }
 
     public void mostrarMensaje(String titulo, String mensaje) {
-        JOptionPane.showMessageDialog(this, mensaje, titulo, JOptionPane.INFORMATION_MESSAGE);
+        DialogoMensaje.mostrar(this, mensaje, titulo);
     }
 }
