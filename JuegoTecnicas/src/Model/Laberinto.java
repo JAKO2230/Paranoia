@@ -12,7 +12,7 @@ public class Laberinto {
     }
 
     public synchronized boolean esPared(int x, int y) {
-        // tambien cuento los bordes como pared
+        // también cuento los bordes como pared
         if (x < 0 || x >= columnas || y < 0 || y >= filas) {
             return true;
         }

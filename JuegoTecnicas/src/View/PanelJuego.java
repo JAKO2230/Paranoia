@@ -2,6 +2,7 @@ package View;
 
 import Model.Juego;
 import Model.Laberinto;
+import util.AnimacionEntidad;
 import util.Recursos;
 import java.awt.Color;
 import java.awt.Dimension;
@@ -27,15 +28,9 @@ public class PanelJuego extends JPanel {
     private Image cofreAbierto;
     private Image salida;
 
-    private Image humanoArriba;
-    private Image humanoAbajo;
-    private Image humanoIzquierda;
-    private Image humanoDerecha;
-
-    private Image monstruoArriba;
-    private Image monstruoAbajo;
-    private Image monstruoIzquierda;
-    private Image monstruoDerecha;
+    private AnimacionEntidad animHumano;
+    private AnimacionEntidad animMonstruo;
+    private volatile int frameActual = 0;
 
     public PanelJuego() {
         setPreferredSize(new Dimension(800, 600));
@@ -58,17 +53,28 @@ public class PanelJuego extends JPanel {
         cofreAbierto = Recursos.cargarImagen("assets/sprites/objetos/cofre_abierto.png");
         salida = Recursos.cargarImagen("assets/sprites/objetos/salida.png");
 
-        humanoArriba = Recursos.cargarImagen("assets/sprites/humano/humano_arriba.png");
-        humanoAbajo = Recursos.cargarImagen("assets/sprites/humano/humano_abajo.png");
-        humanoIzquierda = Recursos.cargarImagen("assets/sprites/humano/humano_izquierda.png");
-        humanoDerecha = Recursos.cargarImagen("assets/sprites/humano/humano_derecha.png");
+        animHumano = new AnimacionEntidad("assets/spritesjugador");
+        animMonstruo = new AnimacionEntidad("assets/spritesenemigo");
 
-        monstruoArriba = Recursos.cargarImagen("assets/sprites/monstruo/monstruo_arriba.png");
-        monstruoAbajo = Recursos.cargarImagen("assets/sprites/monstruo/monstruo_abajo.png");
-        monstruoIzquierda = Recursos.cargarImagen("assets/sprites/monstruo/monstruo_izquierda.png");
-        monstruoDerecha = Recursos.cargarImagen("assets/sprites/monstruo/monstruo_derecha.png");
+        iniciarHiloAnimacion();
     }
 
+    private void iniciarHiloAnimacion() {
+        Thread hiloAnimacion = new Thread(() -> {
+            while (true) {
+                try {
+                    Thread.sleep(130);
+                    frameActual++;
+                    repaint();
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    break;
+                }
+            }
+        });
+        hiloAnimacion.setDaemon(true);
+        hiloAnimacion.start();
+    }
     public void setJuego(Juego juego) {
         this.juego = juego;
         repaint();
@@ -150,12 +156,10 @@ public class PanelJuego extends JPanel {
         g.setFont(new Font("Arial", Font.PLAIN, 14));
         g.drawString("Abre el cofre, llega a la salida y escapa. ESC = volver al menú.", 15, 575);
     }
-
     private void dibujarPiso(Graphics g, int px, int py, int x, int y) {
         boolean variante = esPisoVariante(x, y);
         Image imagen = variante ? piso2 : piso;
 
-        // si falta una de las dos imágenes, uso la otra
         if (imagen == null) {
             imagen = variante ? piso : piso2;
         }
@@ -165,27 +169,23 @@ public class PanelJuego extends JPanel {
             return;
         }
 
-        // sin imágenes: dos pisos dibujados con figuras
         g.setColor(variante ? new Color(52, 46, 36) : new Color(38, 35, 33));
         g.fillRect(px, py, TAM, TAM);
         g.setColor(new Color(60, 55, 50));
         g.drawRect(px, py, TAM - 1, TAM - 1);
 
         if (variante) {
-            // piedritas para distinguir el segundo piso
             g.setColor(new Color(80, 72, 58));
             g.fillOval(px + 7, py + 9, 4, 3);
             g.fillOval(px + 20, py + 19, 5, 4);
         }
     }
 
-    // mezcla las coordenadas para que parezca aleatorio,
-    // pero cada casilla siempre da el mismo resultado
     private boolean esPisoVariante(int x, int y) {
         int h = x * 374761393 + y * 668265263 + juego.getNivelActual() * 1442695041;
         h = (h ^ (h >>> 13)) * 1274126177;
         h = h ^ (h >>> 16);
-        return Math.floorMod(h, 100) < 30; // 30% del segundo piso
+        return Math.floorMod(h, 100) < 30;
     }
 
     private void dibujarPared(Graphics g, int px, int py, int x, int y) {
@@ -211,7 +211,6 @@ public class PanelJuego extends JPanel {
             return;
         }
 
-        // cofre dibujado con figuras básicas
         if (juego.isCofreAbierto()) {
             g.setColor(new Color(120, 75, 30));
             g.fillRect(px + 5, py + 15, 22, 13);
@@ -243,32 +242,21 @@ public class PanelJuego extends JPanel {
             g.setColor(new Color(80, 255, 100));
             g.drawRect(px + 1, py + 1, TAM - 3, TAM - 3);
         } else {
-            // candado rojo para mostrar que la salida está cerrada
             g.setColor(new Color(180, 30, 30));
             g.fillRect(px + 10, py + 14, 12, 13);
             g.setColor(new Color(230, 200, 70));
             g.fillOval(px + 14, py + 18, 4, 4);
         }
     }
-
     private void dibujarHumano(Graphics g) {
         int px = juego.getHumanoX() * TAM;
         int py = juego.getHumanoY() * TAM + ALTO_HUD;
         String direccion = juego.getDireccionHumano();
-        Image imagen = humanoAbajo;
-
-        if (direccion.equals("arriba")) {
-            imagen = humanoArriba;
-        } else if (direccion.equals("izquierda")) {
-            imagen = humanoIzquierda;
-        } else if (direccion.equals("derecha")) {
-            imagen = humanoDerecha;
-        }
+        Image imagen = animHumano.getFrame(direccion, frameActual);
 
         if (imagen != null) {
             g.drawImage(imagen, px, py, TAM, TAM, this);
         } else {
-            // humano dibujado con figuras básicas
             g.setColor(new Color(0, 0, 0, 120));
             g.fillOval(px + 5, py + 24, 22, 7);
 
@@ -297,32 +285,21 @@ public class PanelJuego extends JPanel {
         int px = juego.getMonstruoX() * TAM;
         int py = juego.getMonstruoY() * TAM + ALTO_HUD;
         String direccion = juego.getDireccionMonstruo();
-        Image imagen = monstruoAbajo;
-
-        if (direccion.equals("arriba")) {
-            imagen = monstruoArriba;
-        } else if (direccion.equals("izquierda")) {
-            imagen = monstruoIzquierda;
-        } else if (direccion.equals("derecha")) {
-            imagen = monstruoDerecha;
-        }
+        Image imagen = animMonstruo.getFrame(direccion, frameActual);
 
         if (imagen != null) {
             g.drawImage(imagen, px, py, TAM, TAM, this);
         } else {
-            // monstruo dibujado con figuras básicas
             g.setColor(new Color(0, 0, 0, 120));
             g.fillOval(px + 5, py + 24, 22, 7);
 
             g.setColor(new Color(150, 30, 150));
             g.fillOval(px + 4, py + 6, 24, 23);
 
-            // cuernos
             g.setColor(new Color(90, 20, 90));
             g.fillRect(px + 7, py + 2, 5, 8);
             g.fillRect(px + 20, py + 2, 5, 8);
 
-            // ojos
             g.setColor(new Color(255, 230, 40));
             g.fillOval(px + 10, py + 13, 5, 5);
             g.fillOval(px + 18, py + 13, 5, 5);
