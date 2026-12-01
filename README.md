@@ -1,118 +1,79 @@
-# Paranoia
+# PARANOIA
 
-> 8 cofres. 1 salida. Algo te persigue.
+**6 niveles. 1 salida. Algo te persigue.**
 
-Juego 2D de vista superior para **2 jugadores** en el mismo teclado, desarrollado en **Java (Swing)** con el patrón **MVC**. Un jugador es el **Humano**, que debe abrir cofres resolviendo puzzles dentro de un laberinto. El otro es el **Monstruo**, que lo persigue para atraparlo.
+Videojuego 2D de supervivencia, sigilo y resolución de acertijos desarrollado en **Java (Swing)** aplicando Programación Orientada a Objetos (POO) y el patrón arquitectónico **Modelo - Vista - Controlador (MVC)**.
 
-Este proyecto es una recreación en Java del juego web [Cofres y Sombras](https://jueguito-pixel.lovable.app/).
+---
 
-## Cómo se juega
+## Información Académica
 
-| Jugador | Rol | Objetivo |
-|---------|-----|----------|
-| Jugador 1 | Humano | Abrir los 8 cofres y llegar a la salida |
-| Jugador 2 | Monstruo | Atrapar al humano antes de que escape |
+* **Institución:** Universidad Autónoma de Manizales (UAM)
+* **Asignatura:** Técnicas de Programación – Proyecto Corte III
+* **Docente:** Leonardo Montes
+* **Integrantes:**
+  * Jacobo Castañeda Alarcón
+  * Sergio Andrés Naranjo Benavides
 
-- El **Humano** abre un cofre al caminar sobre él. Se muestra un puzzle y, si lo resuelve, el cofre queda abierto.
-- Cuando los **8 cofres** están abiertos, el humano puede escapar por la salida.
-- El **Monstruo** gana si toca al humano en cualquier momento.
+---
 
-### Condiciones de fin de partida
+## Descripción del Juego
 
-- **Victoria (Humano):** llegar a la salida con los 8 cofres abiertos.
-- **Derrota (Humano):** ser alcanzado por el monstruo.
+En **Paranoia**, el jugador asume el rol del **Humano**, quien debe recorrer **6 niveles** de laberintos oscuros para abrir el cofre de cada piso resolviendo un acertijo y escapar por la salida antes de perder sus **3 vidas** a manos del **Monstruo**.
+
+El juego cuenta con dos modalidades:
+1. **1 Jugador (vs. IA):** El Monstruo persigue automáticamente al Humano calculando la ruta más corta en tiempo real.
+2. **2 Jugadores (Local):** Un jugador controla al Humano y otro controla al Monstruo desde el mismo teclado.
+
+### Mecánicas Principales
+* **Sistema de 3 Vidas:** Si el Monstruo alcanza al Humano, este pierde 1 vida, descuenta 100 puntos y reaparece en el inicio del nivel con un breve parpadeo de invulnerabilidad.
+* **Puntaje Dinámico y Ranking Top 3:** Se acumulan puntos por resolver acertijos (+150 pts), superar niveles (+300 pts), recoger ítems (+50 a +100 pts) y destruir muros (+25 pts por bloque). Al finalizar la partida, el récord se guarda en `ranking_paranoia.txt` y se ordena automáticamente para mostrar el **Top 3**.
+* **Ítems Aleatorios y Power-Ups:** En cada nivel se generan automáticamente en casillas alcanzables:
+  * **Corazón (`V`):** Recupera +1 vida (hasta un máximo de 3) y otorga +100 pts.
+  * **Bomba (`B`):** Permite detonar una explosión 3x3 con `ESPACIO` para destruir muros internos del laberinto.
+  * **Escudo (`E`):** Otorga inmunidad visual y funcional frente al Monstruo durante 4 segundos.
+
+---
 
 ## Controles
 
 | Acción | Jugador 1 (Humano) | Jugador 2 (Monstruo) |
-|--------|--------------------|----------------------|
-| Arriba | `W` | `↑` |
-| Abajo | `S` | `↓` |
-| Izquierda | `A` | `←` |
-| Derecha | `D` | `→` |
+| :--- | :---: | :---: |
+| **Mover Arriba** | `W` | `↑` |
+| **Mover Abajo** | `S` | `↓` |
+| **Mover Izquierda** | `A` | `←` |
+| **Mover Derecha** | `D` | `→` |
+| **Detonar Bomba** | `ESPACIO` | — |
+| **Volver al Menú** | `ESC` | `ESC` |
 
-Los puzzles se responden escribiendo en el cuadro de diálogo que aparece al abrir un cofre.
+---
 
-## Requisitos
+## Arquitectura del Proyecto (MVC)
 
-- Java **17** o superior (se usan `record` y `switch` con flechas)
-- Maven o Gradle (opcional; también se puede compilar con `javac`)
+El código fuente está organizado en paquetes dentro de `JuegoTecnicas/src/`:
 
-## Compilar y ejecutar
+* **`Model/` (Lógica y Reglas):**
+  * `Entidad`: Clase padre abstracta con posición y dirección (Herencia y Polimorfismo).
+  * `Humano` y `Monstruo`: Heredan de `Entidad`; gestionan vidas, invulnerabilidad, escudo e inventario de bombas.
+  * `Juego`: Controla el estado de la partida, colisiones, puntaje e inteligencia artificial de persecución.
+  * `Laberinto`: Representa el mapa matricial e incluye validación **recursiva** de caminos alcanzables.
+  * `Cofre` y `Puzzle`: Gestionan los acertijos de opción múltiple de cada nivel.
+  * `RegistroPuntaje`: Modela los datos guardados de cada partida.
+* **`View/` (Interfaz Gráfica):**
+  * `VentanaPrincipal`, `PanelMenu`, `PanelJuego`, `DialogoPuzzle`, `DialogoNombre` y `DialogoMensaje`.
+* **`Controller/` (Eventos y Concurrencia):**
+  * `Main`: Punto de entrada de la aplicación.
+  * `JuegoController`: Coordina el ciclo de juego, el cronómetro y los hilos (`Thread`) de renderizado e IA.
+  * `TecladoListener`: Captura los eventos de teclado.
+  * `GestorAudio` y `ReproductorAudio`: Reproducción concurrente en hilos de música en bucle y efectos de sonido.
+* **`util/` (Utilidades y Persistencia):**
+  * `CargadorNivel`: Lee los 6 niveles desde `Resources/levels/` y distribuye ítems aleatorios alcanzables.
+  * `GestorRanking`: Persistencia en archivo plano y algoritmo de **Ordenamiento Burbuja** para calcular el Top 3.
+  * `AnimacionEntidad` y `Recursos`: Carga de sprites, fuentes e imágenes.
 
-Con `javac`, desde la raíz del proyecto:
+---
 
-```bash
-javac -d out $(find src -name "*.java")
-java -cp out cofresysombras.controller.Main
-```
+## Requisitos y Ejecución
 
-## Arquitectura (MVC)
-
-```
-src/cofresysombras/
-├── model/        Reglas y estado del juego (sin dependencias de Swing)
-├── view/         Ventanas y dibujo del laberinto
-└── controller/   Entrada de teclado y coordinación modelo-vista
-```
-
-### Modelo (`model`)
-
-| Clase | Responsabilidad |
-|-------|-----------------|
-| `Juego` | Fachada del modelo: aplica las reglas, controla el estado y notifica cambios |
-| `Laberinto` | Matriz de celdas (`PARED`, `PISO`, `SALIDA`) y validación de movimiento |
-| `Entidad` | Clase base con posición |
-| `Humano` | Jugador 1; lleva la cuenta de cofres abiertos |
-| `Monstruo` | Jugador 2 |
-| `Cofre` | Posición, estado (abierto o cerrado) y puzzle asociado |
-| `Puzzle` | Interfaz con enunciado y verificación de respuesta |
-| `EstadoJuego` | `MENU`, `JUGANDO`, `RESOLVIENDO_PUZZLE`, `VICTORIA`, `DERROTA` |
-| `Posicion`, `Direccion` | Tipos auxiliares de coordenadas y movimiento |
-
-### Vista (`view`)
-
-| Clase | Responsabilidad |
-|-------|-----------------|
-| `VentanaPrincipal` | Contenedor de los paneles |
-| `PanelMenu` | Botones JUGAR, INSTRUCCIONES y SALIR |
-| `PanelJuego` | Dibuja laberinto, cofres, humano y monstruo |
-| `DialogoPuzzle` | Muestra el enunciado y recoge la respuesta |
-
-La vista solo lee el modelo para dibujar; no contiene reglas del juego.
-
-### Controlador (`controller`)
-
-| Clase | Responsabilidad |
-|-------|-----------------|
-| `JuegoController` | Traduce teclas y clics en llamadas al modelo y reacciona a los cambios de estado |
-| `TecladoListener` | Captura las teclas y las envía al controlador |
-| `Main` | Punto de entrada: crea el modelo, la vista y el controlador |
-
-El modelo notifica los cambios mediante observadores, y el controlador actualiza la vista.
-
-## Añadir nuevos puzzles
-
-Cada puzzle es una clase que implementa `Puzzle`:
-
-```java
-public class PuzzleSuma implements Puzzle {
-    public String getEnunciado() { return "¿Cuánto es 7 + 5?"; }
-    public boolean verificar(String respuesta) { return respuesta.trim().equals("12"); }
-}
-```
-
-Luego se asigna a un `Cofre` al construir el nivel.
-
-## Hoja de ruta
-
-- [ ] Movimiento por casillas y colisiones
-- [ ] 8 cofres con puzzles distintos
-- [ ] Pantalla de instrucciones
-- [ ] Sprites y sonido
-- [ ] Varios laberintos o niveles
-- [ ] Modo de un jugador con monstruo controlado por IA
-
-## Créditos
-
-Juego original: *Cofres y Sombras*, creado con [Lovable](https://lovable.dev). Esta versión en Java es una recreación con fines educativos.
+* **Java JDK 17** o superior.
+* Abrir la carpeta `JuegoTecnicas` en **IntelliJ IDEA** (o NetBeans), verificar que la carpeta `Resources` esté marcada como directorio de recursos y ejecutar la clase `Controller.Main`.
