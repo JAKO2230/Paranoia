@@ -1,14 +1,13 @@
 package Model;
 public class Juego {
 
-    private Laberinto laberinto;
-    private Humano humano;
-    private Monstruo monstruo;
-    private Cofre cofre;
-    private Puzzle puzzle;
-    private boolean explosionReciente;
+    private final Laberinto laberinto;
+    private final Humano humano;
+    private final Monstruo monstruo;
+    private final Cofre cofre;
+    private final Puzzle puzzle;
 
-    private int nivelActual;
+    private final int nivelActual;
     private int salidaX;
     private int salidaY;
 
@@ -27,7 +26,6 @@ public class Juego {
         this.monstruo = monstruo;
         this.puntaje = 0;
         this.itemRecogidoReciente = false;
-        this.explosionReciente = false;
         this.cofre = cofre;
         this.nivelActual = nivelActual;
         this.cofreAbierto = false;
@@ -49,7 +47,6 @@ public class Juego {
         this.salidaY = y;
     }
 
-    // muevo al humano y reviso paredes, cofre, salida y monstruo
     public synchronized boolean moverHumano(int dx, int dy) {
         if (humanoAtrapado || nivelCompletado || juegoGanado) {
             return false;
@@ -58,7 +55,6 @@ public class Juego {
         int nuevaX = humano.getX() + dx;
         int nuevaY = humano.getY() + dy;
 
-        // reviso si choca con la pared
         if (laberinto.esPared(nuevaX, nuevaY)) {
             return false;
         }
@@ -91,26 +87,23 @@ public class Juego {
             itemRecogidoReciente = true;
         } else if (celdaActual == 'E') {
             laberinto.setCelda(nuevaX, nuevaY, '.');
-            humano.activarEscudo(4000); // 4 segundos de escudo
+            humano.activarEscudo(4000);
             puntaje += 50;
             itemRecogidoReciente = true;
         }
 
 
 
-        // si llegó al cofre y sigue cerrado, activo el puzzle
         if (nuevaX == cofre.getX() && nuevaY == cofre.getY() && !cofreAbierto) {
             puzzlePendiente = true;
         }
 
         revisarChoque();
 
-        // si el monstruo lo tocó, pierde
         if (humanoAtrapado) {
             return true;
         }
 
-        // la salida solo funciona cuando el cofre está abierto
         if (nuevaX == salidaX && nuevaY == salidaY && cofreAbierto) {
             nivelCompletado = true;
             puntaje += 300;
@@ -122,7 +115,6 @@ public class Juego {
         return true;
     }
 
-    // muevo al monstruo con las flechas del jugador 2
     public synchronized boolean moverMonstruo(int dx, int dy) {
         if (humanoAtrapado || nivelCompletado || juegoGanado) {
             return false;
@@ -131,7 +123,6 @@ public class Juego {
         int nuevaX = monstruo.getX() + dx;
         int nuevaY = monstruo.getY() + dy;
 
-        // reviso si choca con la pared
         if (laberinto.esPared(nuevaX, nuevaY)) {
             return false;
         }
@@ -153,13 +144,11 @@ public class Juego {
         return true;
     }
 
-    // el monstruo de la computadora sigue al humano por el laberinto
     public synchronized void moverMonstruoAuto() {
         if (humanoAtrapado || nivelCompletado || juegoGanado) {
             return;
         }
 
-        // busco el siguiente paso del camino más corto hasta el humano
         int[] paso = buscarSiguientePaso();
         if (paso != null) {
             int pasoX = paso[0] - monstruo.getX();
@@ -168,7 +157,6 @@ public class Juego {
         }
     }
 
-    // búsqueda sencilla para saber cuál celda debe pisar el monstruo
     private synchronized int[] buscarSiguientePaso() {
         int filas = laberinto.getFilas();
         int columnas = laberinto.getColumnas();
@@ -184,6 +172,7 @@ public class Juego {
 
         int monstruoX = monstruo.getX();
         int monstruoY = monstruo.getY();
+
         int humanoX = humano.getX();
         int humanoY = humano.getY();
 
@@ -220,7 +209,6 @@ public class Juego {
 
                 visitado[nuevaY][nuevaX] = true;
 
-                // guardo el primer paso que se dio desde el monstruo
                 if (x == monstruoX && y == monstruoY) {
                     primerX[nuevaY][nuevaX] = nuevaX;
                     primerY[nuevaY][nuevaX] = nuevaY;
@@ -279,13 +267,11 @@ public class Juego {
 
 
     public synchronized void abrirCofre() {
-        cofre.abrir();
         cofreAbierto = true;
         puntaje += 150;
         puzzlePendiente = false;
     }
 
-    // el controlador avisa que ya va a mostrar el puzzle
     public synchronized boolean consumirPuzzlePendiente() {
         if (!puzzlePendiente) {
             return false;
@@ -342,21 +328,10 @@ public class Juego {
         return monstruo.getDireccion();
     }
 
-    public synchronized int getCofreX() {
-        return cofre.getX();
-    }
 
-    public synchronized int getCofreY() {
-        return cofre.getY();
-    }
 
-    public synchronized int getSalidaX() {
-        return salidaX;
-    }
 
-    public synchronized int getSalidaY() {
-        return salidaY;
-    }
+
 
     public synchronized Puzzle getPuzzle() {
         return puzzle;
@@ -394,7 +369,6 @@ public class Juego {
             for (int dx = -1; dx <= 1; dx++) {
                 int tx = hx + dx;
                 int ty = hy + dy;
-                // Nunca romper el borde exterior del laberinto (0 o filas-1 / columnas-1)
                 if (tx > 0 && tx < laberinto.getColumnas() - 1
                         && ty > 0 && ty < laberinto.getFilas() - 1) {
                     if (laberinto.getCelda(tx, ty) == '#') {
@@ -406,15 +380,6 @@ public class Juego {
         }
 
         puntaje += (murosRotos * 25);
-        explosionReciente = true;
-        return true;
-    }
-
-    public synchronized boolean consumirExplosionReciente() {
-        if (!explosionReciente) {
-            return false;
-        }
-        explosionReciente = false;
         return true;
     }
 

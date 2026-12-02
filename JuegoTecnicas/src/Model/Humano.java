@@ -74,10 +74,4 @@ public class Humano extends Entidad {
     public boolean tieneEscudo() {
         return System.currentTimeMillis() < escudoHasta;
     }
-
-
-    @Override
-    public String getTipo() {
-        return "HUMANO";
-    }
 }
