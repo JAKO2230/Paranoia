@@ -13,7 +13,6 @@ public class Laberinto {
     }
 
     public synchronized boolean esPared(int x, int y) {
-        // También cuento los bordes como pared
         if (x < 0 || x >= columnas || y < 0 || y >= filas) {
             return true;
         }
@@ -60,7 +59,6 @@ public class Laberinto {
 
         visitado[y][x] = true;
 
-        // Llamadas recursivas en las 4 direcciones (arriba, abajo, izquierda, derecha)
         return buscarCaminoRecursivo(x, y - 1, destX, destY, visitado)
                 || buscarCaminoRecursivo(x, y + 1, destX, destY, visitado)
                 || buscarCaminoRecursivo(x - 1, y, destX, destY, visitado)

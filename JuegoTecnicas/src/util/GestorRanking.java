@@ -43,10 +43,6 @@ public class GestorRanking {
         return lista;
     }
 
-    /**
-     * Ordena los puntajes usando el algoritmo Ordenamiento Burbuja (Bubble Sort)
-     * de mayor a menor puntaje (y menor tiempo como desempate) y retorna el Top 3.
-     */
     public static List<RegistroPuntaje> obtenerTop3() {
         List<RegistroPuntaje> registros = cargarTodos();
         int n = registros.size();
@@ -71,7 +67,7 @@ public class GestorRanking {
         }
 
         List<RegistroPuntaje> top3 = new ArrayList<>();
-        for (int i = 0; i < Math.min(3, registros.size()); i++) {
+        for (int i = 0; i < 3; i++) {
             top3.add(registros.get(i));
         }
         return top3;

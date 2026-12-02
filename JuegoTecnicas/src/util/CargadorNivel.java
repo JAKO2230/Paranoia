@@ -33,7 +33,6 @@ public class CargadorNivel {
         int salidaX = -1;
         int salidaY = -1;
 
-        // Primero lleno el mapa con paredes por si falta una fila
         for (int y = 0; y < FILAS; y++) {
             for (int x = 0; x < COLUMNAS; x++) {
                 mapa[y][x] = '#';
@@ -62,7 +61,6 @@ public class CargadorNivel {
                 }
             }
 
-            // Busco las letras importantes del mapa
             for (int y = 0; y < FILAS; y++) {
                 for (int x = 0; x < COLUMNAS; x++) {
                     char celda = mapa[y][x];
@@ -89,18 +87,15 @@ public class CargadorNivel {
                 try {
                     lector.close();
                 } catch (Exception e) {
-                    // nada
                 }
             } else if (entrada != null) {
                 try {
                     entrada.close();
                 } catch (Exception e) {
-                    // nada
                 }
             }
         }
 
-        // Reviso que el mapa tenga todo lo necesario
         if (humanoX == -1 || monstruoX == -1 || cofreX == -1 || salidaX == -1) {
             System.out.println("El nivel " + numero + " no tiene H, M, C o S.");
             return null;
@@ -108,7 +103,6 @@ public class CargadorNivel {
 
         Laberinto laberinto = new Laberinto(mapa);
 
-        // Colocar 1 Vida ('V'), 1 Bomba ('B') y 1 Escudo ('E') solo en celdas alcanzables (recursividad)
         List<int[]> celdasAlcanzables = new ArrayList<>();
         for (int y = 1; y < FILAS - 1; y++) {
             for (int x = 1; x < COLUMNAS - 1; x++) {

@@ -16,8 +16,8 @@ import javax.swing.SwingUtilities;
 
 public class JuegoController {
 
-    private VentanaPrincipal ventana;
-    private PanelJuego panelJuego;
+    private final VentanaPrincipal ventana;
+    private final PanelJuego panelJuego;
     private TecladoListener teclado;
 
     private String nombreJugadorActual = "JUGADOR";
@@ -120,7 +120,6 @@ public class JuegoController {
     }
 
     private void iniciarHilos() {
-        // hilo del juego: repinta el panel cada 16 milisegundos
         Thread hiloJuego = new Thread(new Runnable() {
             public void run() {
                 while (corriendo) {
@@ -137,7 +136,6 @@ public class JuegoController {
         });
         hiloJuego.start();
 
-        // hilo del cronómetro: cuenta los segundos de la partida
         Thread hiloCronometro = new Thread(new Runnable() {
             public void run() {
                 while (cronometroActivo) {
@@ -161,7 +159,6 @@ public class JuegoController {
         });
         hiloCronometro.start();
 
-        // hilo del monstruo: solo se mueve en modo 1 jugador
         Thread hiloMonstruo = new Thread(new Runnable() {
             public void run() {
                 while (corriendo) {
@@ -246,11 +243,7 @@ public class JuegoController {
             return;
         }
 
-        boolean seMovio = juegoActual.moverHumano(dx, dy);
-        if (seMovio) {
-           // GestorAudio.reproducirMusica("sfx_pasos.wav", -5.0f);
-
-        }
+        juegoActual.moverHumano(dx, dy);
         revisarEstado();
     }
 
@@ -264,10 +257,7 @@ public class JuegoController {
             return;
         }
 
-        boolean seMovio = juegoActual.moverMonstruo(dx, dy);
-        if (seMovio) {
-           // GestorAudio.reproducirEfecto("sfx_pasos.wav", -5.0f);
-        }
+        juegoActual.moverMonstruo(dx, dy);
         revisarEstado();
     }
 
@@ -325,7 +315,6 @@ public class JuegoController {
     }
 
 
-    // el teclado avisa cuando se suelta una tecla
     public void soltarTecla() {
         if (puzzlePendienteAbrir && estado.equals("JUGANDO")) {
             puzzlePendienteAbrir = false;
@@ -398,10 +387,6 @@ public class JuegoController {
         siguiente.setVidas(vidasActuales);
         siguiente.setBombas(bombasActuales);
         siguiente.setPuntaje(puntajeActual);
-
-
-        siguiente.setVidas(vidasActuales);
-
 
         juego = siguiente;
         panelJuego.setJuego(siguiente);

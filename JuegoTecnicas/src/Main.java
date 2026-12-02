@@ -1,5 +1,4 @@
-package Controller;
-
+import Controller.JuegoController;
 import View.VentanaPrincipal;
 import javax.swing.SwingUtilities;
 

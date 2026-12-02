@@ -26,10 +26,6 @@ public class RegistroPuntaje {
         return segundos;
     }
 
-    public int getNivel() {
-        return nivel;
-    }
-
     public String getTiempoFormateado() {
         int min = segundos / 60;
         int seg = segundos % 60;

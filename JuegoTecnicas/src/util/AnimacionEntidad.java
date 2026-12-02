@@ -26,7 +26,7 @@ public class AnimacionEntidad {
         while (true) {
             Image img = Recursos.cargarImagen(rutaCarpeta + i + ".png");
             if (img == null) {
-                break; // Se detiene automáticamente cuando ya no hay más números consecutivos
+                break;
             }
             frames.add(img);
             i++;

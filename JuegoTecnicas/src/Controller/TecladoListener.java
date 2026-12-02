@@ -27,7 +27,6 @@ public class TecladoListener implements KeyListener {
             return;
         }
 
-        // controles del humano
         if (tecla == KeyEvent.VK_W) {
             controlador.moverHumano(0, -1);
         } else if (tecla == KeyEvent.VK_S) {
@@ -38,7 +37,6 @@ public class TecladoListener implements KeyListener {
             controlador.moverHumano(1, 0);
         }
 
-        // controles del monstruo cuando son 2 jugadores
         if (controlador.isDosJugadores()) {
             if (tecla == KeyEvent.VK_UP) {
                 controlador.moverMonstruo(0, -1);
@@ -53,11 +51,9 @@ public class TecladoListener implements KeyListener {
     }
 
     public void keyReleased(KeyEvent e) {
-        // abro el puzzle cuando ya se soltó la tecla del movimiento
         controlador.soltarTecla();
     }
 
     public void keyTyped(KeyEvent e) {
-        // no hace falta hacer nada aquí
     }
 }

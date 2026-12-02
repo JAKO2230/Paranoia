@@ -2,9 +2,9 @@ package Model;
 
 public class Puzzle {
 
-    private String pregunta;
-    private String respuesta;
-    private String[] opciones;
+    private final String pregunta;
+    private final String respuesta;
+    private final String[] opciones;
 
     public Puzzle(String pregunta, String respuesta, String[] opciones) {
         this.pregunta = pregunta;
@@ -16,25 +16,12 @@ public class Puzzle {
         return pregunta;
     }
 
-    public void setPregunta(String pregunta) {
-        this.pregunta = pregunta;
-    }
 
-    public String getRespuesta() {
-        return respuesta;
-    }
-
-    public void setRespuesta(String respuesta) {
-        this.respuesta = respuesta;
-    }
 
     public String[] getOpciones() {
         return opciones;
     }
 
-    public void setOpciones(String[] opciones) {
-        this.opciones = opciones;
-    }
 
     public boolean esCorrecta(String intento) {
         if (intento == null) {

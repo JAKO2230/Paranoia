@@ -21,21 +21,18 @@ import javax.swing.JPanel;
 
 public class PanelJuego extends JPanel {
 
-    // Ahora cada casilla es un rombo (vista isometrica)
-    private static final int TAM = 45;        // ancho del rombo
-    private static final int ALTO_TILE = 20;  // alto del rombo
-    private static final int ALTO_PARED = 15; // altura de las paredes
+    private static final int TAM = 45;
+    private static final int ALTO_TILE = 20;
+    private static final int ALTO_PARED = 15;
 
     private static final int TAM_ITEM = 26;
 
-    // El cofre y la puerta usan el mismo tamano de base.
     private static final int ANCHO_OBJETO = 20;
     private static final int FONDO_OBJETO = 10;
     private static final int TAM_OBJETO = 56;
 
     private static final int ALTO_HUD = 75;
 
-    // Punto de la pantalla donde empieza el mapa
     private static final int ORIGEN_X = 310;
     private static final int ORIGEN_Y = 142;
 
@@ -191,7 +188,6 @@ public class PanelJuego extends JPanel {
         int columnas = laberinto.getColumnas();
 
 
-        // Primero dibujamos todo el piso para que no tape los objetos.
         for (int y = 0; y < filas; y++) {
             for (int x = 0; x < columnas; x++) {
                 if (laberinto.getCelda(x, y) != '#') {
@@ -200,7 +196,6 @@ public class PanelJuego extends JPanel {
             }
         }
 
-        // Después dibujamos paredes, objetos y personajes por profundidad.
         for (int suma = 0; suma <= (filas - 1) + (columnas - 1); suma++) {
             for (int y = 0; y < filas; y++) {
                 int x = suma - y;
@@ -274,7 +269,6 @@ public class PanelJuego extends JPanel {
         g.drawLine(0, ALTO_HUD - 1, getWidth(), ALTO_HUD - 1);
         g.drawLine(0, 540, getWidth(), 540);
 
-        // --- BARRA SUPERIOR ---
         g.setFont(getFuente(12f));
         g.setColor(Color.WHITE);
         g.drawString("NVL " + juego.getNivelActual() + "/6", 16, 35);
@@ -306,7 +300,6 @@ public class PanelJuego extends JPanel {
 
 
 
-        // --- BARRA INFERIOR ---
         g.setFont(getFuente(11f));
         g.setColor(new Color(175, 185, 205));
         g.drawString("[ESC] MENU", 16, 575);
@@ -319,7 +312,6 @@ public class PanelJuego extends JPanel {
             g.drawString("BOMBA:0", 155, 575);
         }
 
-        // Controles y Modo abajo a la derecha
         g.setColor(new Color(220, 225, 235));
         g.drawString("MOV: WASD  |  " + textoModo.toUpperCase(), 470, 575);
 
@@ -357,7 +349,6 @@ public class PanelJuego extends JPanel {
         int mitadAncho = TAM / 2;
         int mitadAlto = ALTO_TILE / 2;
 
-        // Cara de la izquierda de la pared
         Polygon caraIzquierda = new Polygon();
         caraIzquierda.addPoint(cx - mitadAncho, cy - ALTO_PARED);
         caraIzquierda.addPoint(cx, cy + mitadAlto - ALTO_PARED);
@@ -366,7 +357,6 @@ public class PanelJuego extends JPanel {
         g.setColor(new Color(46, 56, 80));
         g.fill(caraIzquierda);
 
-        // Cara de la derecha de la pared
         Polygon caraDerecha = new Polygon();
         caraDerecha.addPoint(cx, cy + mitadAlto - ALTO_PARED);
         caraDerecha.addPoint(cx + mitadAncho, cy - ALTO_PARED);
@@ -375,7 +365,6 @@ public class PanelJuego extends JPanel {
         g.setColor(new Color(70, 84, 115));
         g.fill(caraDerecha);
 
-        // Tapa de la pared (el rombo de arriba)
         Polygon tapa = crearRombo(cx, cy, ALTO_PARED);
         if (pared != null) {
             dibujarTextura(g, pared, tapa, cx, cy, ALTO_PARED);
@@ -384,7 +373,6 @@ public class PanelJuego extends JPanel {
             g.fill(tapa);
         }
 
-        // Oscurezco un poco la tapa para que la pared no se confunda con el piso
         g.setColor(new Color(15, 20, 40, 90));
         g.fill(tapa);
 
@@ -394,9 +382,7 @@ public class PanelJuego extends JPanel {
         g.draw(caraDerecha);
     }
 
-    // Dibuja un objeto con su imagen, apoyado sobre la casilla isometrica.
     private void dibujarObjeto(Graphics2D g, Image imagen, int cx, int cy) {
-        // Sombra en forma de rombo achatado.
         g.setColor(new Color(0, 0, 0, 110));
         g.fillOval(cx - 22, cy - 4, 44, 10);
 
@@ -411,7 +397,6 @@ public class PanelJuego extends JPanel {
             imagen = cofreAbierto;
         }
 
-        // Si las imagenes cargan, se usan tal cual (ya tienen perspectiva 3D).
         if (imagen != null) {
             dibujarObjeto(g, imagen, cx, cy);
             return;
@@ -432,7 +417,6 @@ public class PanelJuego extends JPanel {
         g.fillOval(cx - 20, cy - 4, 40, 10);
 
         if (juego.isCofreAbierto()) {
-            // La tapa queda levantada atras del cofre.
             Polygon tapa = new Polygon();
             tapa.addPoint(cx - ancho, cy - altoCuerpo);
             tapa.addPoint(cx, cy - fondo - altoCuerpo);
@@ -443,7 +427,6 @@ public class PanelJuego extends JPanel {
             g.setColor(borde);
             g.draw(tapa);
 
-            // Refuerzo de metal de la tapa abierta.
             Polygon banda = new Polygon();
             banda.addPoint(cx - ancho + 4, cy - altoCuerpo - 2);
             banda.addPoint(cx - 4, cy - fondo - altoCuerpo - 2);
@@ -454,14 +437,11 @@ public class PanelJuego extends JPanel {
             g.setColor(borde);
             g.draw(banda);
 
-            // Cuerpo del cofre.
             dibujarCara(g, cx - ancho, cy, cx, cy + fondo, altoCuerpo, maderaOscura, borde);
             dibujarCara(g, cx, cy + fondo, cx + ancho, cy, altoCuerpo, maderaClara, borde);
 
-            // Interior abierto.
             dibujarRombo(g, cx, cy - altoCuerpo, ancho, fondo, new Color(30, 19, 12), borde);
 
-            // Brillo y monedas.
             g.setColor(new Color(255, 200, 80, 60));
             g.fillOval(cx - 14, cy - altoCuerpo - 6, 28, 12);
             g.setColor(new Color(235, 190, 70));
@@ -469,24 +449,20 @@ public class PanelJuego extends JPanel {
             g.fillOval(cx + 1, cy - altoCuerpo - 4, 5, 3);
             g.fillOval(cx - 1, cy - altoCuerpo + 2, 4, 2);
         } else {
-            // Cuerpo del cofre cerrado.
             dibujarCara(g, cx - ancho, cy, cx, cy + fondo, altoCuerpo, maderaOscura, borde);
             dibujarCara(g, cx, cy + fondo, cx + ancho, cy, altoCuerpo, maderaClara, borde);
 
             dibujarBanda(g, cx - ancho, cy, cx, cy + fondo, altoCuerpo, 0.32, 0.44, metal);
             dibujarBanda(g, cx, cy + fondo, cx + ancho, cy, altoCuerpo, 0.56, 0.68, metal);
 
-            // Tapa cerrada.
             dibujarCara(g, cx - ancho, cy - altoCuerpo, cx, cy + fondo - altoCuerpo, altoTapa, maderaOscura, borde);
             dibujarCara(g, cx, cy + fondo - altoCuerpo, cx + ancho, cy - altoCuerpo, altoTapa, maderaClara, borde);
 
             dibujarBanda(g, cx - ancho, cy - altoCuerpo, cx, cy + fondo - altoCuerpo, altoTapa, 0.32, 0.44, metal);
             dibujarBanda(g, cx, cy + fondo - altoCuerpo, cx + ancho, cy - altoCuerpo, altoTapa, 0.56, 0.68, metal);
 
-            // Parte de arriba de la tapa.
             dibujarRombo(g, cx, cy - altoCuerpo - altoTapa, ancho, fondo, maderaTapa, borde);
 
-            // Candado dorado en la esquina de adelante.
             int lx = cx;
             int ly = cy + fondo - altoCuerpo;
             g.setColor(new Color(235, 190, 70));
@@ -503,7 +479,6 @@ public class PanelJuego extends JPanel {
             imagen = salida_abierta;
         }
 
-        // La puerta usa su imagen y queda del mismo tamano que el cofre.
         if (imagen != null) {
             dibujarObjeto(g, imagen, cx, cy);
             return;
@@ -523,36 +498,28 @@ public class PanelJuego extends JPanel {
         g.setColor(new Color(0, 0, 0, 110));
         g.fillOval(cx - 20, cy - 4, 40, 10);
 
-        // Caras del bloque de la puerta.
         dibujarCara(g, cx - ancho, cy, cx, cy + fondo, alto, metalOscuro, borde);
         dibujarCara(g, cx, cy + fondo, cx + ancho, cy, alto, metalMedio, borde);
 
-        // Detalles de la cara izquierda.
         g.setColor(new Color(30, 38, 58));
         g.drawLine(cx - ancho + 4, cy - 10, cx - 2, cy + fondo - 10);
         g.drawLine(cx - ancho + 4, cy - 22, cx - 2, cy + fondo - 22);
 
-        // Techo.
         dibujarRombo(g, cx, cy - alto, ancho, fondo, metalClaro, borde);
 
-        // Marco de la puerta sobre la cara derecha.
         dibujarPanelCara(g, cx, cy + fondo, cx + ancho, cy, 0.06, 0.94, 0, 3, alto, metalClaro);
 
         if (juego.isCofreAbierto()) {
-            // Hueco abierto con una luz al fondo.
             dibujarPanelCara(g, cx, cy + fondo, cx + ancho, cy, 0.12, 0.88, 3, 8, alto, hueco);
 
-            // Umbral iluminado.
             dibujarPanelCara(g, cx, cy + fondo, cx + ancho, cy, 0.12, 0.88, 3, alto - 6, alto,
                     new Color(255, 170, 60, 170));
         } else {
-            // Dos hojas cerradas.
             dibujarPanelCara(g, cx, cy + fondo, cx + ancho, cy, 0.12, 0.49, 3, 8, alto,
                     new Color(85, 115, 165), dorado);
             dibujarPanelCara(g, cx, cy + fondo, cx + ancho, cy, 0.51, 0.88, 3, 8, alto,
                     new Color(85, 115, 165), dorado);
 
-            // Linea del medio y candado.
             int mx = cx + ancho / 2;
             int my = cy + fondo / 2;
             g.setColor(new Color(20, 26, 40));
@@ -564,11 +531,9 @@ public class PanelJuego extends JPanel {
             g.drawRect(mx - 4, my - 10, 8, 7);
         }
 
-        // Luz de arriba de la puerta.
         dibujarPanelCara(g, cx, cy + fondo, cx + ancho, cy, 0.24, 0.76, alto - 8, 4, alto, dorado);
     }
 
-    // Dibuja una cara vertical de un objeto isometrico.
     private void dibujarCara(Graphics2D g, int x1, int y1, int x2, int y2,
                              int alto, Color color, Color borde) {
         Polygon cara = new Polygon();
@@ -583,7 +548,6 @@ public class PanelJuego extends JPanel {
         g.draw(cara);
     }
 
-    // Dibuja un rombo (la tapa de arriba de un objeto).
     private void dibujarRombo(Graphics2D g, int cx, int cy, int ancho, int fondo,
                               Color color, Color borde) {
         Polygon rombo = new Polygon();
@@ -598,7 +562,6 @@ public class PanelJuego extends JPanel {
         g.draw(rombo);
     }
 
-    // Dibuja una banda de metal sobre una cara.
     private void dibujarBanda(Graphics2D g, int x1, int y1, int x2, int y2,
                               int alto, double desde, double hasta, Color color) {
         int bx1 = (int) (x1 + (x2 - x1) * desde);
@@ -616,7 +579,6 @@ public class PanelJuego extends JPanel {
         g.fill(banda);
     }
 
-    // Dibuja un panel recortado sobre una cara (para la puerta).
     private void dibujarPanelCara(Graphics2D g, int x1, int y1, int x2, int y2,
                                   double desde, double hasta, int abajo, int arriba,
                                   int altoTotal, Color color) {
@@ -662,7 +624,6 @@ public class PanelJuego extends JPanel {
             return;
         }
 
-        // Pequeño movimiento hacia arriba y hacia abajo.
         int movimiento = (int) (Math.sin(frameActual * 0.5) * 3);
         int px = cx - TAM_ITEM / 2;
         int py = cy - TAM_ITEM + 4 + movimiento;
@@ -692,7 +653,6 @@ public class PanelJuego extends JPanel {
 
 
         if (imagen != null) {
-            // Sombra en el piso para que no parezca que flota
             g.setColor(new Color(0, 0, 0, 90));
             g.fillOval(cx - 12, cy - 4, 24, 8);
             g.drawImage(imagen, px, py, TAM, TAM, this);
